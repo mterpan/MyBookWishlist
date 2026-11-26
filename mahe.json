@@ -1231,7 +1231,8 @@
    "gid": "",
    "cover": "",
    "coverQuery": "Chevalier Chouette Christopher Denise",
-   "synopsis": "Une petite chouette rêve de devenir chevalier. Admise à l'école de chevalerie, elle monte la garde la nuit et doit affronter un dragon affamé, avec plus d'astuce et de gentillesse que de force.\n\nUn album sur la persévérance et la bravoure des plus petits."
+   "synopsis": "Une petite chouette rêve de devenir chevalier. Admise à l'école de chevalerie, elle monte la garde la nuit et doit affronter un dragon affamé, avec plus d'astuce et de gentillesse que de force.\n\nUn album sur la persévérance et la bravoure des plus petits.",
+   "owned": true
   },
   {
    "id": "mon-amour-desbordes",
@@ -1261,7 +1262,8 @@
    "gid": "",
    "cover": "",
    "coverQuery": "Chevalier Chouette et Petite Oiselle Christopher Denise",
-   "synopsis": "Chevalier Chouette, capitaine de la garde de nuit, suit une routine bien réglée : il veille sur le château toute la nuit et se repose le matin. Jusqu'au jour où une petite oiselle vient bousculer ses habitudes… et lui prouver qu'on a toujours besoin d'un plus petit que soi."
+   "synopsis": "Chevalier Chouette, capitaine de la garde de nuit, suit une routine bien réglée : il veille sur le château toute la nuit et se repose le matin. Jusqu'au jour où une petite oiselle vient bousculer ses habitudes… et lui prouver qu'on a toujours besoin d'un plus petit que soi.",
+   "owned": true
   },
   {
    "id": "chevalier-chouette-prepare-noel",
@@ -1276,7 +1278,8 @@
    "gid": "",
    "cover": "",
    "coverQuery": "Chevalier Chouette prépare Noël Christopher Denise",
-   "synopsis": "Chevalier Chouette et Petite Oiselle attendent Noël avec impatience. Le jeune lecteur les aide à tout préparer pour la fête."
+   "synopsis": "Chevalier Chouette et Petite Oiselle attendent Noël avec impatience. Le jeune lecteur les aide à tout préparer pour la fête.",
+   "owned": true
   }
  ]
 }
