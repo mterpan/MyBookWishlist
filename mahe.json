@@ -1,27 +1,27 @@
 {
  "series": {
   "Les émotions de Gaston": {
-   "checkedAt": "2026-11-01",
+   "checkedAt": "2026-12-01",
    "about": "Gaston, la licorne à la crinière arc-en-ciel, apprend à reconnaître et à apaiser ses émotions. Chaque petit album cartonné aborde une émotion et propose un exercice simple pour retrouver le calme."
   },
   "Azuro": {
-   "checkedAt": "2026-11-01",
+   "checkedAt": "2026-12-01",
    "about": "Les aventures d'Azuro, un petit dragon bleu au grand cœur, et de ses amis, dans un monde de chevaliers, de fées et de créatures magiques."
   },
   "Bluey": {
-   "checkedAt": "2026-11-01",
+   "checkedAt": "2026-12-01",
    "about": "Les albums tirés du dessin animé Bluey : la petite chienne Bluey, sa sœur Bingo et leurs parents inventent des jeux à partir du quotidien."
   },
   "Les Histoires de Flash McQueen": {
-   "checkedAt": "2026-11-01",
+   "checkedAt": "2026-12-01",
    "about": "De courtes histoires inédites avec Flash McQueen et ses amis de Radiator Springs, tirées de l'univers Cars. Petits albums numérotés."
   },
   "La Pelleteuse": {
-   "checkedAt": "2026-11-01",
+   "checkedAt": "2026-12-01",
    "about": "Une petite pelleteuse au grand cœur, sur son chantier, découvre l'amitié et la douceur au fil des saisons. Albums illustrés de Joseph Kuefler."
   },
   "Chevalier Chouette": {
-   "checkedAt": "2026-11-03",
+   "checkedAt": "2026-12-01",
    "about": "Les aventures d'une petite chouette devenue chevalier, qui veille sur le château la nuit et règle les problèmes avec astuce et gentillesse plutôt qu'avec la force. Albums de Christopher Denise, aux illustrations dorées et nocturnes."
   }
  },
@@ -1278,6 +1278,36 @@
    "cover": "",
    "coverQuery": "Chevalier Chouette prépare Noël Christopher Denise",
    "synopsis": "Chevalier Chouette et Petite Oiselle attendent Noël avec impatience. Le jeune lecteur les aide à tout préparer pour la fête."
+  },
+  {
+   "id": "azuro-azuro-et-le-royaume-sans-couleurs",
+   "title": "Azuro et le royaume sans couleurs",
+   "authors": "Olivier Souillé, Laurent Souillé, Jérémie Fleury",
+   "publisher": "Auzou",
+   "series": "Azuro",
+   "seriesNumber": null,
+   "isbn": "9791039557207",
+   "year": "2025",
+   "synopsis": "Le royaume des dragons perd peu à peu toutes ses couleurs : Azuro et ses amis partent chercher un remède sur l'île du lutin, près de l'arc-en-ciel magique, où les attendent d'étonnantes créatures. Paru en mars 2025.",
+   "addedAt": "2026-12-01",
+   "gid": "",
+   "cover": "",
+   "coverQuery": "Azuro et le royaume sans couleurs Souillé"
+  },
+  {
+   "id": "azuro-azuro-et-le-mystere-de-la-pyramide",
+   "title": "Azuro et le mystère de la pyramide",
+   "authors": "Olivier Souillé, Laurent Souillé, Jérémie Fleury",
+   "publisher": "Auzou",
+   "series": "Azuro",
+   "seriesNumber": null,
+   "isbn": "9791039562058",
+   "year": "2025",
+   "synopsis": "L'amulette magique du fleuve Dragonil a été volée et le fleuve s'assèche : appelés à l'aide par leur amie la momie Ipet, Azuro et ses compagnons déchiffrent des codes secrets et affrontent une armée de sable. Paru en août 2025.",
+   "addedAt": "2026-12-01",
+   "gid": "",
+   "cover": "",
+   "coverQuery": "Azuro et le mystère de la pyramide Souillé"
   }
  ]
 }
