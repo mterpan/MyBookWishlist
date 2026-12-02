@@ -64,9 +64,16 @@ details.home[open] summary::after{content:"Masquer"}
 details.home summary small{display:block;font-weight:400;color:var(--muted);font-size:13px}
 details.home .grid{padding:4px 16px 18px}
 .note{color:var(--muted);font-size:13px;margin:0}
-.item{display:flex;flex-direction:column;gap:8px;min-width:0}
+.item{display:flex;flex-direction:column;gap:10px;min-width:0}
+.item .rbtn{margin-top:auto}
+.rbtn:disabled{opacity:.4;cursor:default}
+.rbtn:disabled:hover{background:transparent;color:var(--accent)}
+.loader{display:flex;flex-direction:column;align-items:center;gap:14px;padding:72px 0;color:var(--muted);font-size:14px}
+.loader i{width:34px;height:34px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.loader i{animation-duration:2.4s}}
 .rbtn{align-self:flex-start;font-size:13px;padding:7px 12px;border-radius:999px;border:1px solid var(--accent);color:var(--accent);background:transparent}
-.rbtn:hover{background:var(--accent);color:var(--accent-ink)}
+.rbtn:not(:disabled):hover{background:var(--accent);color:var(--accent-ink)}
 .rpop{display:grid;grid-template-columns:72px minmax(0,1fr);gap:16px;align-items:start}
 .rpop h2{font:400 21px/1.2 var(--f-display);margin:0 0 4px;text-wrap:balance}
 .rpop .by{color:var(--muted);margin:0 0 12px;font-size:14px}
@@ -182,7 +189,7 @@ img{max-width:100%}
       <option value="year">Parution récente</option>
     </select>
   </div>
-  <main class="shelves" id="grid" aria-live="polite"></main>
+  <main class="shelves" id="grid" aria-live="polite"><div class="loader" role="status"><i></i>Chargement de la liste…</div></main>
   <div class="empty" id="empty" hidden></div>
   <p class="updated"><a href="./" style="color:var(--accent)">Toutes les listes</a> · <a href="maxence.html" style="color:var(--accent)">La liste de Maxence</a></p>
 </div>
@@ -192,7 +199,7 @@ const $=s=>document.querySelector(s);
 let books=[], openId=null;
 /* Réservations : Google Apps Script (tools/reservations.gs). Vide = bouton masqué. */
 const RESERVE_URL="https://script.google.com/macros/s/AKfycby8n_mmIxa4u_JTGRu3QR9RPqMgd7Vl08274o6VsAVYgNEuMVzEU-OQowjxOHZYL574Sg/exec";
-let reserved=new Set(), mine={};
+let reserved=new Set(), mine={}, resReady=false;
 try{mine=JSON.parse(localStorage.getItem("mahe-mine")||"{}")}catch(e){}
 const isRes=b=>!b.owned&&reserved.has(b.id);
 const saveMine=()=>{try{localStorage.setItem("mahe-mine",JSON.stringify(mine))}catch(e){}};
@@ -282,7 +289,7 @@ function card(b,showSeries){
   const own=b.owned?`<span class="own">Déjà à la maison</span>`:isRes(b)?`<span class="resv-tag">Réservé</span>`:"";
   const html=`<button class="book${b.owned?" owned":isRes(b)?" res":""}" data-id="${esc(b.id)}"><div class="cover">${coverHTML(b)}</div><div class="meta">${own||t}<b>${esc(b.title)}</b><span>${esc(b.authors)}</span></div></button>`;
   if(!RESERVE_URL||b.owned||isRes(b)) return html;
-  return `<div class="item">${html}<button class="rbtn" data-r="${esc(b.id)}" aria-label="Réserver ${esc(b.title)}">Réserver</button></div>`;
+  return `<div class="item">${html}<button class="rbtn" data-r="${esc(b.id)}"${resReady?"":" disabled"} aria-label="Réserver ${esc(b.title)}">Réserver</button></div>`;
 }
 let featured=[];
 const rank=b=>{const i=featured.findIndex(f=>(f.series&&f.series===b.series)||(f.id&&f.id===b.id)||(f.author&&(b.authors||"").includes(f.author)));return i<0?999:i};
@@ -393,6 +400,7 @@ function showDetail(id){
 
 function reserveBox(b){
   if(!RESERVE_URL||b.owned) return "";
+  if(!resReady) return `<div class="reserve-box"><p class="msg">Chargement des réservations…</p></div>`;
   if(isRes(b)) return `<div class="reserve-box" id="rbox"><p>${mine[b.id]?"Vous avez réservé ce livre.":"Ce livre est déjà réservé par quelqu'un."}</p>
     <div class="r-row" id="r-actions"><button id="r-undo">Annuler la réservation</button></div><div class="msg" id="r-msg" aria-live="polite"></div></div>`;
   return `<div class="reserve-box" id="rbox"><p><b>Vous voulez l'offrir ?</b> Réservez-le pour que personne d'autre ne l'achète.</p>
@@ -453,11 +461,14 @@ function wireReserve(b){
     };
   };
 }
+/* Les réservations arrivent après la liste : la page s'affiche sans les attendre. */
 const loadRes=RESERVE_URL?fetch(RESERVE_URL).then(r=>r.json()).then(d=>{reserved=new Set(d.reserved||[])}).catch(()=>{}):Promise.resolve();
-Promise.all([loadRes,fetch(DATA,{cache:"no-cache"}).then(r=>r.json()),fetch("covers/index.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({})),fetch("featured.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([,d,m,fe])=>{
+let listReady=false;
+loadRes.then(()=>{resReady=true; if(listReady){ $("#grid").classList.add("calm"); render(); if(openId&&!$("#veil").hidden&&$("#rbox")===null) showDetail(openId); }});
+Promise.all([fetch(DATA,{cache:"no-cache"}).then(r=>r.json()),fetch("covers/index.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({})),fetch("featured.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([d,m,fe])=>{
   featured=(fe&&fe.items)||[];
   local={}; for(const k in (m||{})) local[k]=m[k];
-  if(Array.isArray(d)){books=d;seriesMeta={}}else{books=d.books||[];seriesMeta=d.series||{}} seriesCount={}; for(const b of books) if(b.series) seriesCount[b.series]=(seriesCount[b.series]||0)+1; render();
+  if(Array.isArray(d)){books=d;seriesMeta={}}else{books=d.books||[];seriesMeta=d.series||{}} seriesCount={}; for(const b of books) if(b.series) seriesCount[b.series]=(seriesCount[b.series]||0)+1; listReady=true; render();
   const h=location.hash.slice(1); if(h) showDetail(h);
 }).catch(()=>{$("#count").textContent="";const e=$("#empty");e.hidden=false;e.textContent="La liste n'a pas pu être chargée. Rechargez la page."});
 </script>
