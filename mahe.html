@@ -182,7 +182,7 @@ img{max-width:100%}
 const $=s=>document.querySelector(s);
 let books=[], openId=null;
 /* Réservations : Google Apps Script (tools/reservations.gs). Vide = bouton masqué. */
-const RESERVE_URL="";
+const RESERVE_URL="https://script.google.com/macros/s/AKfycby8n_mmIxa4u_JTGRu3QR9RPqMgd7Vl08274o6VsAVYgNEuMVzEU-OQowjxOHZYL574Sg/exec";
 let reserved=new Set(), mine={};
 try{mine=JSON.parse(localStorage.getItem("mahe-mine")||"{}")}catch(e){}
 const isRes=b=>!b.owned&&reserved.has(b.id);
