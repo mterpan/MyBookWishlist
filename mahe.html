@@ -274,7 +274,7 @@ function coverOk(img){
 }
 function coverHTML(b){
   const ph=`<div class="ph"><b>${esc(b.title)}</b><span>${esc((b.authors||"").split(",")[0])}</span></div>`;
-  if(found[b.id]) return ph+`<img class="ok" src="${esc(found[b.id])}" alt="" decoding="async">`;
+  if(found[b.id]) return ph+`<img class="ok" src="${esc(found[b.id])}" alt="" decoding="async" data-k="${esc(b.id)}">`;
   const list=sources(b); if(!list.length) return ph;
   const first=list[0]==="api"?"data:image/gif;base64,R0lGODlhAQABAAAAACw=":list[0];
   return ph+`<img alt="" decoding="async" referrerpolicy="no-referrer" data-src="${esc(first)}" data-id="${esc(b.id)}" data-i="${list[0]==="api"?-1:0}" onload="coverOk(this)" onerror="nextCover(this)">`;
@@ -347,7 +347,10 @@ function render(){
   if(io) io.disconnect();
   const favs=free.filter(b=>rank(b)<999).sort((a,b)=>rank(a)-rank(b)||(a.seriesNumber||99)-(b.seriesNumber||99)||coll.compare(a.title,b.title));
   if(favs.length) html=`<section class="shelf favs"><div class="shelf-head"><h2>Coups de cœur</h2><em class="fav">★</em><span>${favs.length} livre${favs.length>1?"s":""}</span></div><div class="grid">${favs.map(b=>card(b,true)).join("")}</div></section>`+html;
+  /* garde les couvertures déjà affichées pour éviter tout clignotement */
+  const keep={}; for(const img of $("#grid").querySelectorAll(".cover img.ok")){ const k=img.dataset.k||img.dataset.id; if(k)(keep[k]=keep[k]||[]).push(img); }
   $("#grid").innerHTML=html;
+  for(const img of $("#grid").querySelectorAll(".cover img")){ const k=img.dataset.k||img.dataset.id, o=k&&keep[k]&&keep[k].shift(); if(o) img.replaceWith(o); }
   watchCovers($("#grid"),false);
   let k=0; for(const el of $("#grid").querySelectorAll(".book")){ el.style.setProperty("--i",Math.min(k++,12)); }
   const n=books.length, nw=books.filter(b=>!b.owned&&!isRes(b)).length, nr=books.filter(isRes).length;
@@ -464,7 +467,12 @@ function wireReserve(b){
 /* Les réservations arrivent après la liste : la page s'affiche sans les attendre. */
 const loadRes=RESERVE_URL?fetch(RESERVE_URL).then(r=>r.json()).then(d=>{reserved=new Set(d.reserved||[])}).catch(()=>{}):Promise.resolve();
 let listReady=false;
-loadRes.then(()=>{resReady=true; if(listReady){ $("#grid").classList.add("calm"); render(); if(openId&&!$("#veil").hidden&&$("#rbox")===null) showDetail(openId); }});
+loadRes.then(()=>{
+  resReady=true; if(!listReady) return;
+  if(books.some(isRes)){ $("#grid").classList.add("calm"); render(); }
+  else for(const b of document.querySelectorAll(".rbtn")) b.disabled=false;
+  if(openId&&!$("#veil").hidden&&$("#rbox")===null) showDetail(openId);
+});
 Promise.all([fetch(DATA,{cache:"no-cache"}).then(r=>r.json()),fetch("covers/index.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({})),fetch("featured.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([d,m,fe])=>{
   featured=(fe&&fe.items)||[];
   local={}; for(const k in (m||{})) local[k]=m[k];
