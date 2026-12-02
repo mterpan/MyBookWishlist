@@ -414,14 +414,14 @@ function showReserve(id){
   const b=books.find(x=>x.id===id); if(!b||b.owned) return;
   if(isRes(b)){showDetail(id);return}
   openId=id;
-  openSheet(`<div class="sheet-top"><span class="label">Réserver un livre</span><button id="close" type="button">Fermer</button></div>
+  openSheet(`<div class="sheet-top"><span class="label">Réserver un livre</span></div>
   <div class="rpop"><div class="cover">${coverHTML(b)}</div><div>
     <h2>${esc(b.title)}</h2><p class="by">${esc(b.authors)}</p>
     <form id="rform"><label><span>Votre prénom <span style="font-weight:400;color:var(--muted)">(facultatif)</span></span><input id="r-name" type="text" maxlength="60" autocomplete="given-name"></label>
     <div class="r-row"><button class="primary" id="r-go" type="submit">Confirmer la réservation</button><button type="button" id="r-cancel">Annuler</button></div>
     <div class="msg notice" id="r-msg" aria-live="polite"></div></form>
   </div></div>`);
-  $("#close").onclick=closeSheet; $("#r-cancel").onclick=closeSheet;
+  $("#r-cancel").onclick=closeSheet;
   setTimeout(()=>{try{$("#r-name").focus({preventScroll:true})}catch(e){}},250);
   $("#rform").onsubmit=async ev=>{
     ev.preventDefault(); const go=$("#r-go"), msg=$("#r-msg");
