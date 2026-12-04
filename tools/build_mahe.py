@@ -127,6 +127,21 @@ STANDALONE = [
   "synopsis": "Archibald demande à sa maman si elle l'aimera toute la vie. Elle lui répond par une série de situations opposées, sage ou en colère, près ou loin, pour lui montrer que son amour ne change jamais.\n\nUn album très tendre sur l'amour inconditionnel."
  },
  {
+  "id": "trois-petits-dragons-zhang",
+  "title": "Trois petits dragons",
+  "authors": "Yue Zhang",
+  "publisher": "L'École des loisirs",
+  "series": None,
+  "seriesNumber": None,
+  "isbn": "9782211342353",
+  "year": "2025",
+  "addedAt": "2026-12-04",
+  "gid": "",
+  "cover": "",
+  "coverQuery": "Trois petits dragons Yue Zhang",
+  "synopsis": "Trois petits dragons vivent des aventures magiques, racontées dans un texte simple et drôle.\n\nUn album tout doux de l'autrice de Petit bonheur et de La meilleure boulangerie du monde, à partir de 3 ans."
+ },
+ {
   "id": "chevalier-chouette-petite-oiselle",
   "title": "Chevalier Chouette et Petite Oiselle",
   "authors": "Christopher Denise",
