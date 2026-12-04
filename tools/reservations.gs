@@ -9,8 +9,51 @@
  *
  * Chaque réservation est une ligne de l'onglet « Réservations ».
  * Supprimer une ligne à la main annule la réservation.
+ *
+ * Gestion de la bibliothèque (réservée aux parents) : l'onglet « Bibliothèque »
+ * garde les livres marqués « à la maison » ou retirés depuis la page. Il
+ * l'emporte sur mahe.json. Pour obtenir le lien de gestion, lancer une fois la
+ * fonction lienGestion depuis l'éditeur (bouton Exécuter) et lire le journal.
  */
 const SHEET = 'Réservations';
+const SHEET_OWN = 'Bibliothèque';
+const PAGE = 'https://mterpan.github.io/MyBookWishlist/mahe.html';
+
+function lienGestion() {
+  const props = PropertiesService.getScriptProperties();
+  let key = props.getProperty('ADMIN_KEY');
+  if (!key) {
+    key = Utilities.getUuid().replace(/-/g, '');
+    props.setProperty('ADMIN_KEY', key);
+  }
+  Logger.log('Lien de gestion (à garder pour vous) : ' + PAGE + '?gestion=' + key);
+}
+
+function isAdmin_(key) {
+  const k = PropertiesService.getScriptProperties().getProperty('ADMIN_KEY');
+  return !!k && String(key || '') === k;
+}
+
+function ownSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let s = ss.getSheetByName(SHEET_OWN);
+  if (!s) {
+    s = ss.insertSheet(SHEET_OWN);
+    s.appendRow(['id', 'titre', 'à la maison', 'modifié le']);
+    s.setFrozenRows(1);
+  }
+  return s;
+}
+
+function owned_(s) {
+  const o = {};
+  s.getDataRange().getValues().slice(1).forEach(r => { if (r[0]) o[String(r[0])] = r[2] === true || r[2] === 'oui'; });
+  return o;
+}
+
+function state_() {
+  return { ok: true, reserved: ids_(sheet_()), owned: owned_(ownSheet_()) };
+}
 
 function sheet_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -38,7 +81,7 @@ function clean_(v, max) {
 }
 
 function doGet() {
-  return out_({ ok: true, reserved: ids_(sheet_()) });
+  return out_(state_());
 }
 
 function doPost(e) {
@@ -46,6 +89,7 @@ function doPost(e) {
   lock.waitLock(10000);
   try {
     const d = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    if (d.action === 'checkKey') return out_({ ok: isAdmin_(d.key) });
     const id = String(d.id || '');
     if (!/^[A-Za-z0-9_-]{1,120}$/.test(id)) return out_({ ok: false, error: 'id' });
     const s = sheet_();
@@ -56,10 +100,20 @@ function doPost(e) {
       s.appendRow([id, clean_(d.title, 200), new Date(), clean_(d.name, 60)]);
     } else if (d.action === 'unreserve') {
       if (row >= 0) s.deleteRow(row + 2);
+    } else if (d.action === 'own') {
+      if (!isAdmin_(d.key)) return out_({ ok: false, error: 'key' });
+      const os = ownSheet_();
+      const oids = os.getDataRange().getValues().slice(1).map(r => String(r[0]));
+      const orow = oids.indexOf(id);
+      const values = [id, clean_(d.title, 200), !!d.owned, new Date()];
+      if (orow >= 0) os.getRange(orow + 2, 1, 1, 4).setValues([values]);
+      else os.appendRow(values);
+      // un livre arrivé à la maison n'a plus besoin de sa réservation
+      if (d.owned && row >= 0) s.deleteRow(row + 2);
     } else {
       return out_({ ok: false, error: 'action' });
     }
-    return out_({ ok: true, reserved: ids_(s) });
+    return out_(state_());
   } finally {
     lock.releaseLock();
   }

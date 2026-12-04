@@ -92,6 +92,11 @@ details.home .grid{padding:4px 16px 18px}
 .reserve-box input{flex:1 1 160px;min-width:0}
 .reserve-box .msg{font-size:13px;color:var(--muted)}
 .reserve-box .msg.err{color:var(--danger)}
+.admin-box{margin-top:12px;padding:14px;border-radius:12px;border:1px dashed var(--accent);display:grid;gap:10px}
+.admin-box p{margin:0;font-size:13px;color:var(--muted)}
+.admin-box .r-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.admin-box .linkish{background:none;border:0;padding:0;color:var(--muted);text-decoration:underline;font-size:13px;cursor:pointer}
+.admin-flag{display:inline-block;margin-left:8px;font-size:12px;font-weight:600;color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:1px 8px;vertical-align:middle}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:26px 18px}
 @media (max-width:480px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 12px}}
 .book{display:flex;flex-direction:column;gap:8px;background:none;border:0;padding:0;text-align:left;cursor:pointer;color:inherit;font:inherit;min-width:0;border-radius:6px}
@@ -199,7 +204,10 @@ const $=s=>document.querySelector(s);
 let books=[], openId=null;
 /* Réservations : Google Apps Script (tools/reservations.gs). Vide = bouton masqué. */
 const RESERVE_URL="https://script.google.com/macros/s/AKfycby8n_mmIxa4u_JTGRu3QR9RPqMgd7Vl08274o6VsAVYgNEuMVzEU-OQowjxOHZYL574Sg/exec";
-let reserved=new Set(), mine={}, resReady=false;
+let reserved=new Set(), mine={}, resReady=false, ownedOv={}, adminKey="";
+try{adminKey=localStorage.getItem("mahe-admin")||""}catch(e){}
+const applyOwned=()=>{for(const b of books){ if(!("owned0" in b)) b.owned0=!!b.owned; b.owned=(b.id in ownedOv)?ownedOv[b.id]:b.owned0; }};
+const takeState=d=>{ if(Array.isArray(d.reserved)) reserved=new Set(d.reserved); if(d.owned&&typeof d.owned==="object"){ ownedOv=d.owned; applyOwned(); } };
 try{mine=JSON.parse(localStorage.getItem("mahe-mine")||"{}")}catch(e){}
 const isRes=b=>!b.owned&&reserved.has(b.id);
 const saveMine=()=>{try{localStorage.setItem("mahe-mine",JSON.stringify(mine))}catch(e){}};
@@ -315,7 +323,7 @@ function render(){
   let html="";
   if(s==="series"){
     const groups={}; let singles=[]; const secs=[];
-    for(const b of hits){ if(b.series)(groups[b.series]=groups[b.series]||[]).push(b); else if(all||!b.owned) singles.push(b); }
+    for(const b of hits){ if(b.series)(groups[b.series]=groups[b.series]||[]).push(b); else singles.push(b); }
     const names=Object.keys(groups).sort((a,b)=>coll.compare(a,b));
     for(const n of names){
       const g=groups[n].sort(bySeriesOrder), want=g.filter(b=>!b.owned&&!isRes(b)), resv=g.filter(isRes), have=g.filter(b=>b.owned);
@@ -336,8 +344,9 @@ function render(){
     }
     if(singles.length){
       sortFlat(singles,"title");
-      const sf=singles.filter(b=>!isRes(b)), sr=singles.filter(isRes);
-      html+=`<section class="shelf">${names.length?`<div class="shelf-head"><h2>Autres livres</h2><span>${sf.length} à offrir${sr.length?` · ${sr.length} réservé${sr.length>1?"s":""}`:""}</span></div>`:""}${sf.length?`<div class="grid">${sf.map(b=>card(b,true)).join("")}</div>`:""}${resvHTML(sr,true)}</section>`;
+      const sf=singles.filter(b=>!b.owned&&!isRes(b)), sr=singles.filter(isRes), sh=singles.filter(b=>b.owned);
+      const inner=all?`<div class="grid">${singles.map(b=>card(b,true)).join("")}</div>`:`${sf.length?`<div class="grid">${sf.map(b=>card(b,true)).join("")}</div>`:""}${resvHTML(sr,true)}${sh.length?`<details class="home"${sf.length||sr.length?"":" open"}><summary><span>Déjà dans la bibliothèque · ${sh.length} livre${sh.length>1?"s":""}<small>Pour éviter les doublons</small></span></summary><div class="grid">${sh.map(b=>card(b,true)).join("")}</div></details>`:""}`;
+      html+=`<section class="shelf">${names.length?`<div class="shelf-head"><h2>Autres livres</h2><span>${[sf.length&&`${sf.length} à offrir`,sr.length&&`${sr.length} réservé${sr.length>1?"s":""}`,sh.length&&`${sh.length} déjà à la maison`].filter(Boolean).join(" · ")}</span></div>`:""}${inner}</section>`;
     }
     html+=secs.map(x=>x.h).join("");
   } else {
@@ -395,10 +404,10 @@ function showDetail(id){
         ${b.link?`<a href="${esc(b.link)}" target="_blank" rel="noopener">${b.link.includes("google")?"Voir sur Google Livres":b.link.includes("hachette-collections")?"Commander sur Hachette Collections":"Voir la fiche éditeur"}</a>`:""}
       </div>
     </div>
-    <div class="syn">${b.synopsis?`<p class="label">Résumé</p>`:""}${syn}${reserveBox(b)}</div>
+    <div class="syn">${b.synopsis?`<p class="label">Résumé</p>`:""}${syn}${reserveBox(b)}${adminBox(b)}</div>
   </div>`);
   $("#close").onclick=closeSheet;
-  wireReserve(b);
+  wireReserve(b); wireAdmin(b);
 }
 
 function reserveBox(b){
@@ -436,9 +445,44 @@ function showReserve(id){
     }catch(e){go.disabled=false;go.textContent="Confirmer la réservation";msg.style.color="var(--danger)";msg.textContent="La réservation n'a pas pu être enregistrée. Réessayez dans un instant.";}
   };
 }
+function adminBox(b){
+  if(!RESERVE_URL||!adminKey) return "";
+  if(!resReady) return "";
+  return `<div class="admin-box" id="abox"><p>Gestion · visible seulement par vous</p>
+    <div class="r-row"><button id="a-own" class="${b.owned?"":"primary"}">${b.owned?"Retirer de la bibliothèque":"Mettre dans la bibliothèque"}</button><button class="linkish" id="a-quit" type="button">Quitter le mode gestion</button></div>
+    <div class="msg" id="a-msg" aria-live="polite"></div></div>`;
+}
+function wireAdmin(b){
+  const btn=$("#a-own"); if(!btn) return;
+  $("#a-quit").onclick=()=>{adminKey="";try{localStorage.removeItem("mahe-admin")}catch(e){} setAdminFlag(); showDetail(b.id);};
+  btn.onclick=async()=>{
+    const want=!b.owned; btn.disabled=true; btn.textContent=want?"Ajout…":"Retrait…";
+    try{
+      const d=await callReserve({action:"own",id:b.id,title:b.title,owned:want,key:adminKey});
+      if(!d.ok) throw d.error||0;
+      render(); showDetail(b.id);
+    }catch(e){btn.disabled=false;btn.textContent=want?"Mettre dans la bibliothèque":"Retirer de la bibliothèque";const m=$("#a-msg");m.style.color="var(--danger)";m.textContent=e==="key"?"Le lien de gestion n'est plus valide.":"La modification n'a pas pu être enregistrée. Réessayez dans un instant.";}
+  };
+}
+function setAdminFlag(){
+  const h=document.querySelector("h1"); if(!h) return;
+  let f=h.querySelector(".admin-flag");
+  if(adminKey&&!f){f=document.createElement("span");f.className="admin-flag";f.textContent="Gestion";h.appendChild(f);}
+  if(!adminKey&&f) f.remove();
+}
+/* lien de gestion : ?gestion=CLÉ (obtenu avec lienGestion dans Apps Script) */
+(function(){
+  const u=new URL(location.href), k=u.searchParams.get("gestion");
+  if(!k) { setAdminFlag(); return; }
+  u.searchParams.delete("gestion"); history.replaceState(null,"",u.pathname+u.search+u.hash);
+  if(!RESERVE_URL) return;
+  fetch(RESERVE_URL,{method:"POST",body:JSON.stringify({action:"checkKey",key:k})}).then(r=>r.json()).then(d=>{
+    if(d.ok){adminKey=k;try{localStorage.setItem("mahe-admin",k)}catch(e){} setAdminFlag(); if(openId&&!$("#veil").hidden) showDetail(openId);}
+  }).catch(()=>{});
+})();
 async function callReserve(payload){
   const r=await fetch(RESERVE_URL,{method:"POST",body:JSON.stringify(payload)});
-  const d=await r.json(); if(Array.isArray(d.reserved)) reserved=new Set(d.reserved);
+  const d=await r.json(); takeState(d);
   return d;
 }
 function wireReserve(b){
@@ -465,18 +509,20 @@ function wireReserve(b){
   };
 }
 /* Les réservations arrivent après la liste : la page s'affiche sans les attendre. */
-const loadRes=RESERVE_URL?fetch(RESERVE_URL).then(r=>r.json()).then(d=>{reserved=new Set(d.reserved||[])}).catch(()=>{}):Promise.resolve();
+let resState=null;
+const loadRes=RESERVE_URL?fetch(RESERVE_URL).then(r=>r.json()).then(d=>{resState=d}).catch(()=>{}):Promise.resolve();
 let listReady=false;
 loadRes.then(()=>{
   resReady=true; if(!listReady) return;
-  if(books.some(isRes)){ $("#grid").classList.add("calm"); render(); }
+  if(resState) takeState(resState);
+  if(books.some(isRes)||books.some(b=>b.owned!==b.owned0)){ $("#grid").classList.add("calm"); render(); }
   else for(const b of document.querySelectorAll(".rbtn")) b.disabled=false;
   if(openId&&!$("#veil").hidden&&$("#rbox")===null) showDetail(openId);
 });
 Promise.all([fetch(DATA,{cache:"no-cache"}).then(r=>r.json()),fetch("covers/index.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({})),fetch("featured.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([d,m,fe])=>{
   featured=(fe&&fe.items)||[];
   local={}; for(const k in (m||{})) local[k]=m[k];
-  if(Array.isArray(d)){books=d;seriesMeta={}}else{books=d.books||[];seriesMeta=d.series||{}} seriesCount={}; for(const b of books) if(b.series) seriesCount[b.series]=(seriesCount[b.series]||0)+1; listReady=true; render();
+  if(Array.isArray(d)){books=d;seriesMeta={}}else{books=d.books||[];seriesMeta=d.series||{}} seriesCount={}; for(const b of books) if(b.series) seriesCount[b.series]=(seriesCount[b.series]||0)+1; applyOwned(); if(resState) takeState(resState); listReady=true; render();
   const h=location.hash.slice(1); if(h) showDetail(h);
 }).catch(()=>{$("#count").textContent="";const e=$("#empty");e.hidden=false;e.textContent="La liste n'a pas pu être chargée. Rechargez la page."});
 </script>
