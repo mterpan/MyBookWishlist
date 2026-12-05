@@ -23,6 +23,10 @@
   "Chevalier Chouette": {
    "checkedAt": "2026-12-01",
    "about": "Les aventures d'une petite chouette devenue chevalier, qui veille sur le château la nuit et règle les problèmes avec astuce et gentillesse plutôt qu'avec la force. Albums de Christopher Denise, aux illustrations dorées et nocturnes."
+  },
+  "Les albums de Yue Zhang": {
+   "checkedAt": "2026-12-05",
+   "about": "Les albums de Yue Zhang, jeune auteur-illustrateur chinois publié en français par L'École des loisirs : des histoires douces d'amitié et d'entraide, aux illustrations chaleureuses. Une section par auteur plutôt qu'une série : chaque album se lit seul."
   }
  },
  "books": [
@@ -1254,7 +1258,7 @@
    "title": "Trois petits dragons",
    "authors": "Yue Zhang",
    "publisher": "L'École des loisirs",
-   "series": null,
+   "series": "Les albums de Yue Zhang",
    "seriesNumber": null,
    "isbn": "9782211342353",
    "year": "2025",
@@ -1262,7 +1266,52 @@
    "gid": "",
    "cover": "",
    "coverQuery": "Trois petits dragons Yue Zhang",
-   "synopsis": "Trois petits dragons vivent des aventures magiques, racontées dans un texte simple et drôle.\n\nUn album tout doux de l'autrice de Petit bonheur et de La meilleure boulangerie du monde, à partir de 3 ans."
+   "synopsis": "À l'école des dragons, trois élèves dissipés arrivent en retard, désobéissent au maître et n'en font qu'à leur tête. La leçon du jour : apprendre à faire souffler le vent et tomber la pluie.\n\nUn album drôle et tendre, à partir de 3 ans."
+  },
+  {
+   "id": "yue-zhang-meilleure-boulangerie",
+   "title": "La meilleure boulangerie du monde",
+   "authors": "Yue Zhang",
+   "publisher": "L'École des loisirs",
+   "series": "Les albums de Yue Zhang",
+   "seriesNumber": null,
+   "isbn": "9782211344180",
+   "year": "2025",
+   "addedAt": "2026-12-05",
+   "gid": "",
+   "cover": "",
+   "coverQuery": "La meilleure boulangerie du monde Yue Zhang",
+   "synopsis": "Blanche, une lapine très gourmande, suit une odeur de pain chaud jusqu'à une boulangerie ambulante tenue par… un grand loup. Malgré sa peur, elle lui demande de lui apprendre ses secrets, et une amitié improbable naît autour du meilleur pain du monde.\n\nUn album sur la confiance et l'amitié, de 3 à 6 ans."
+  },
+  {
+   "id": "yue-zhang-petit-bonheur",
+   "title": "Petit bonheur",
+   "authors": "Yue Zhang",
+   "publisher": "L'École des loisirs",
+   "series": "Les albums de Yue Zhang",
+   "seriesNumber": null,
+   "isbn": "9782211321822",
+   "year": "2024",
+   "addedAt": "2026-12-05",
+   "gid": "",
+   "cover": "",
+   "coverQuery": "Petit bonheur Yue Zhang",
+   "synopsis": "Chaque année, la veille du Nouvel An chinois, la Fée de la Lune envoie de petits êtres magiques porter chance aux gens. Petit Bonheur part à son tour accomplir sa mission.\n\nLe premier album de Yue Zhang, plein de tendresse, à partir de 3 ans."
+  },
+  {
+   "id": "yue-zhang-salon-de-the-foret",
+   "title": "Le salon de thé dans la forêt",
+   "authors": "Yue Zhang",
+   "publisher": "L'École des loisirs",
+   "series": "Les albums de Yue Zhang",
+   "seriesNumber": null,
+   "isbn": "9782211349659",
+   "year": "2026",
+   "addedAt": "2026-12-05",
+   "gid": "",
+   "cover": "",
+   "coverQuery": "Le salon de thé dans la forêt Yue Zhang",
+   "synopsis": "Trois petites souris trouvent un carton de thé devant leur porte. Le thé est si bon qu'elles font du carton un salon et invitent les habitants de la forêt. Quand la pluie détruit tout, leurs amis les aident à le faire renaître.\n\nUn album sur le partage et l'entraide, de 3 à 6 ans."
   },
   {
    "id": "chevalier-chouette-petite-oiselle",
