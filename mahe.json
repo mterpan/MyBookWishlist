@@ -27,6 +27,10 @@
   "Les albums de Yue Zhang": {
    "checkedAt": "2026-12-05",
    "about": "Les albums de Yue Zhang, jeune auteur-illustrateur chinois publié en français par L'École des loisirs : des histoires douces d'amitié et d'entraide, aux illustrations chaleureuses. Une section par auteur plutôt qu'une série : chaque album se lit seul."
+  },
+  "Les souris des moissons": {
+   "checkedAt": "2026-12-05",
+   "about": "Cinq petites souris des moissons, jardinières et hôtelières, font revivre les jardins au fil des saisons et accueillent les petits animaux de passage. Grands albums tendres aux illustrations fourmillantes de détails, de Kim Ji-an (Qilinn)."
   }
  },
  "books": [
@@ -1417,6 +1421,51 @@
    "cover": "",
    "coverQuery": "Pol et Norr Kashelle Gourley",
    "synopsis": "Pøl, une petite fille toujours joyeuse, vit seule sur la banquise. Norr, un ours polaire grincheux et affamé, passe devant son igloo… Va-t-il la manger, repartir, ou devenir son ami ?\n\nUne histoire d'amitié drôle et tendre, qui évoque en douceur la fonte de la banquise. De 3 à 6 ans."
+  },
+  {
+   "id": "souris-moissons-hotel-tulipe",
+   "title": "L'hôtel Tulipe",
+   "authors": "Kim Ji-an",
+   "publisher": "Qilinn",
+   "series": "Les souris des moissons",
+   "seriesNumber": 1,
+   "isbn": "9782374931692",
+   "year": "2024",
+   "addedAt": "2026-12-05",
+   "gid": "",
+   "cover": "",
+   "coverQuery": "L'hôtel Tulipe Ji-An Kim",
+   "synopsis": "Quelque part dans un champ en Corée, cinq petites souris des moissons plantent des bulbes de tulipes et attendent patiemment le printemps. Quand les fleurs éclosent, l'hôtel Tulipe ouvre ses chambres aux petits animaux de passage, jusqu'à ce que les fleurs fanent.\n\nUn album doux sur la patience, l'accueil et les saisons."
+  },
+  {
+   "id": "souris-moissons-manoir-aux-roses",
+   "title": "Le manoir aux roses",
+   "authors": "Kim Ji-an",
+   "publisher": "Qilinn",
+   "series": "Les souris des moissons",
+   "seriesNumber": 2,
+   "isbn": "9782374931821",
+   "year": "2025",
+   "addedAt": "2026-12-05",
+   "gid": "",
+   "cover": "",
+   "coverQuery": "Le manoir aux roses Ji-An Kim",
+   "synopsis": "Dans le jardin du mystérieux Manoir aux roses, les fleurs ne poussent plus. Les souris jardinières sont appelées à l'aide et, grâce à leurs soins et leur patience, la roseraie explose de couleurs au printemps, juste à temps pour la fête.\n\nUne histoire joyeuse et délicate comme un bouquet de fleurs."
+  },
+  {
+   "id": "souris-moissons-salon-the-hortensia",
+   "title": "Le salon de thé Hortensia",
+   "authors": "Kim Ji-an",
+   "publisher": "Qilinn",
+   "series": "Les souris des moissons",
+   "seriesNumber": 3,
+   "isbn": "",
+   "year": "2026",
+   "addedAt": "2026-12-05",
+   "gid": "",
+   "cover": "",
+   "coverQuery": "Le salon de thé Hortensia Ji-An Kim souris des moissons",
+   "synopsis": "Le salon de thé Hortensia, célèbre pour son jardin et son thé, a fermé : Madame Crapaud n'arrive plus à s'en occuper. Les souris relèvent le défi et font refleurir les hortensias.\n\nParu en août 2026."
   }
  ]
 }
