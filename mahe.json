@@ -1372,6 +1372,36 @@
    "gid": "",
    "cover": "",
    "coverQuery": "Azuro et le mystère de la pyramide Souillé"
+  },
+  {
+   "id": "mon-petit-sanglier-smith",
+   "title": "Mon petit sanglier",
+   "authors": "Briony May Smith",
+   "publisher": "Gallimard Jeunesse",
+   "series": null,
+   "seriesNumber": null,
+   "isbn": "9782075228725",
+   "year": "2025",
+   "addedAt": "2026-12-05",
+   "gid": "",
+   "cover": "",
+   "coverQuery": "Mon petit sanglier Briony May Smith",
+   "synopsis": "Albert, un petit marcassin, suit sa maman pour la première fois dans la forêt. Il s'éloigne du chemin et se perd ; avec l'aide d'autres bébés animaux, il surmonte sa peur et part à la recherche de sa maman.\n\nUn album sur le courage et l'entraide, de 3 à 6 ans."
+  },
+  {
+   "id": "herve-ne-veut-pas-partager-small",
+   "title": "Hervé ne veut pas partager",
+   "authors": "Steve Small",
+   "publisher": "Sarbacane",
+   "series": null,
+   "seriesNumber": null,
+   "isbn": "9791040807179",
+   "year": "2025",
+   "addedAt": "2026-12-05",
+   "gid": "",
+   "cover": "",
+   "coverQuery": "Hervé ne veut pas partager Steve Small",
+   "synopsis": "Hervé vit seul au fond des bois, où il cultive ses navets, et n'aime ni les autres ni partager. Quand une famille de petits lapins s'installe à côté, il est furieux… jusqu'à la nuit où un énorme sanglier arrive dans la forêt.\n\nUn album drôle et tendre sur le partage, à partir de 3 ans."
   }
  ]
 }
