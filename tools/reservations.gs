@@ -16,6 +16,8 @@
  * fonction lienGestion depuis l'éditeur (bouton Exécuter) et lire le journal.
  */
 const SHEET = 'Réservations';
+// Liste de Maxence : onglet séparé et masqué, pour ne pas voir les surprises.
+const SHEET_MAX = 'Réservations Maxence';
 const SHEET_OWN = 'Bibliothèque';
 const PAGE = 'https://mterpan.github.io/MyBookWishlist/mahe.html';
 
@@ -51,17 +53,20 @@ function owned_(s) {
   return o;
 }
 
-function state_() {
+function state_(list) {
+  if (list === 'maxence') return { ok: true, reserved: ids_(sheet_('maxence')) };
   return { ok: true, reserved: ids_(sheet_()), owned: owned_(ownSheet_()) };
 }
 
-function sheet_() {
+function sheet_(list) {
+  const name = list === 'maxence' ? SHEET_MAX : SHEET;
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let s = ss.getSheetByName(SHEET);
+  let s = ss.getSheetByName(name);
   if (!s) {
-    s = ss.insertSheet(SHEET);
+    s = ss.insertSheet(name);
     s.appendRow(['id', 'titre', 'réservé le', 'prénom']);
     s.setFrozenRows(1);
+    if (list === 'maxence') s.hideSheet();
   }
   return s;
 }
@@ -80,8 +85,8 @@ function clean_(v, max) {
   return /^[=+\-@]/.test(t) ? "'" + t : t;
 }
 
-function doGet() {
-  return out_(state_());
+function doGet(e) {
+  return out_(state_(e && e.parameter && e.parameter.list));
 }
 
 function doPost(e) {
@@ -92,7 +97,8 @@ function doPost(e) {
     if (d.action === 'checkKey') return out_({ ok: isAdmin_(d.key) });
     const id = String(d.id || '');
     if (!/^[A-Za-z0-9_-]{1,120}$/.test(id)) return out_({ ok: false, error: 'id' });
-    const s = sheet_();
+    const list = d.list === 'maxence' ? 'maxence' : 'mahe';
+    const s = sheet_(list);
     const all = ids_(s);
     const row = all.indexOf(id);
     if (d.action === 'reserve') {
@@ -100,7 +106,7 @@ function doPost(e) {
       s.appendRow([id, clean_(d.title, 200), new Date(), clean_(d.name, 60)]);
     } else if (d.action === 'unreserve') {
       if (row >= 0) s.deleteRow(row + 2);
-    } else if (d.action === 'own') {
+    } else if (d.action === 'own' && list === 'mahe') {
       if (!isAdmin_(d.key)) return out_({ ok: false, error: 'key' });
       const os = ownSheet_();
       const oids = os.getDataRange().getValues().slice(1).map(r => String(r[0]));
@@ -113,7 +119,7 @@ function doPost(e) {
     } else {
       return out_({ ok: false, error: 'action' });
     }
-    return out_(state_());
+    return out_(state_(list));
   } finally {
     lock.releaseLock();
   }
