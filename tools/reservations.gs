@@ -19,7 +19,8 @@ const SHEET = 'Réservations';
 // Liste de Maxence : onglet séparé et masqué, pour ne pas voir les surprises.
 const SHEET_MAX = 'Réservations Maxence';
 const SHEET_OWN = 'Bibliothèque';
-const PAGE = 'https://mterpan.github.io/MyBookWishlist/mahe.html';
+const SHEET_OWN_MAX = 'Bibliothèque Maxence';
+const SITE = 'https://mterpan.github.io/MyBookWishlist/';
 
 function lienGestion() {
   const props = PropertiesService.getScriptProperties();
@@ -28,7 +29,8 @@ function lienGestion() {
     key = Utilities.getUuid().replace(/-/g, '');
     props.setProperty('ADMIN_KEY', key);
   }
-  Logger.log('Lien de gestion (à garder pour vous) : ' + PAGE + '?gestion=' + key);
+  Logger.log('Lien de gestion de la liste de Mahé : ' + SITE + 'mahe.html?gestion=' + key);
+  Logger.log('Lien de gestion de la liste de Maxence (masque aussi les réservations) : ' + SITE + 'maxence.html?gestion=' + key);
 }
 
 function isAdmin_(key) {
@@ -36,11 +38,12 @@ function isAdmin_(key) {
   return !!k && String(key || '') === k;
 }
 
-function ownSheet_() {
+function ownSheet_(list) {
+  const name = list === 'maxence' ? SHEET_OWN_MAX : SHEET_OWN;
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let s = ss.getSheetByName(SHEET_OWN);
+  let s = ss.getSheetByName(name);
   if (!s) {
-    s = ss.insertSheet(SHEET_OWN);
+    s = ss.insertSheet(name);
     s.appendRow(['id', 'titre', 'à la maison', 'modifié le']);
     s.setFrozenRows(1);
   }
@@ -53,8 +56,9 @@ function owned_(s) {
   return o;
 }
 
-function state_(list) {
-  if (list === 'maxence') return { ok: true, reserved: ids_(sheet_('maxence')) };
+function state_(list, noRes) {
+  // noRes : la page de Maxence en mode gestion ne reçoit jamais les réservations
+  if (list === 'maxence') return { ok: true, list: 'maxence', reserved: noRes ? [] : ids_(sheet_('maxence')), owned: owned_(ownSheet_('maxence')) };
   return { ok: true, reserved: ids_(sheet_()), owned: owned_(ownSheet_()) };
 }
 
@@ -86,7 +90,8 @@ function clean_(v, max) {
 }
 
 function doGet(e) {
-  return out_(state_(e && e.parameter && e.parameter.list));
+  const p = (e && e.parameter) || {};
+  return out_(state_(p.list, !!p.noRes));
 }
 
 function doPost(e) {
@@ -102,13 +107,13 @@ function doPost(e) {
     const all = ids_(s);
     const row = all.indexOf(id);
     if (d.action === 'reserve') {
-      if (row >= 0) return out_({ ok: false, error: 'already', reserved: all });
+      if (row >= 0) return out_(Object.assign(state_(list), { ok: false, error: 'already' }));
       s.appendRow([id, clean_(d.title, 200), new Date(), clean_(d.name, 60)]);
     } else if (d.action === 'unreserve') {
       if (row >= 0) s.deleteRow(row + 2);
-    } else if (d.action === 'own' && list === 'mahe') {
+    } else if (d.action === 'own') {
       if (!isAdmin_(d.key)) return out_({ ok: false, error: 'key' });
-      const os = ownSheet_();
+      const os = ownSheet_(list);
       const oids = os.getDataRange().getValues().slice(1).map(r => String(r[0]));
       const orow = oids.indexOf(id);
       const values = [id, clean_(d.title, 200), !!d.owned, new Date()];
@@ -119,7 +124,7 @@ function doPost(e) {
     } else {
       return out_({ ok: false, error: 'action' });
     }
-    return out_(state_(list));
+    return out_(state_(list, !!d.noRes));
   } finally {
     lock.releaseLock();
   }
