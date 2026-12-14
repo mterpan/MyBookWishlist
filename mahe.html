@@ -296,10 +296,10 @@ h1{display:inline-block;background:var(--label);color:var(--label-ink);padding:1
 .cote-big{font:14px/1 "Special Elite","Courier New",monospace;color:var(--muted);margin-right:auto;letter-spacing:.04em}
 .sheet-top{justify-content:space-between;align-items:center}
 @media (prefers-reduced-motion:reduce){.shelf.later{opacity:1;transform:none}}
-:root{--wood:#D6B285;--wood-grain:repeating-linear-gradient(91deg,rgba(120,80,40,.07) 0 2px,transparent 2px 11px),repeating-linear-gradient(89deg,rgba(255,255,255,.08) 0 1px,transparent 1px 23px);
-  --on-wood:#2A1E10;--on-wood-muted:#5A4128;--label:#FBE7A0;--label-ink:#1F2A55;--brass:#C9A24A;--brass-d:#8C6A22;--hole:#8A6239}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--wood:#3E2C1C;--on-wood:#F2E7D6;--on-wood-muted:#CBB79C;--label:#3A3319;--label-ink:#F6EDC8;--brass:#B08C3C;--brass-d:#6F531A;--hole:#22170C}}
-:root[data-theme="dark"]{--wood:#3E2C1C;--on-wood:#F2E7D6;--on-wood-muted:#CBB79C;--label:#3A3319;--label-ink:#F6EDC8;--brass:#B08C3C;--brass-d:#6F531A;--hole:#22170C}
+:root{--wood:#27346A;--wood-grain:repeating-linear-gradient(91deg,rgba(255,255,255,.035) 0 2px,transparent 2px 12px),repeating-linear-gradient(89deg,rgba(0,0,0,.06) 0 1px,transparent 1px 21px);
+  --on-wood:#F6F2E4;--on-wood-muted:#C9CFEA;--label:#FBE7A0;--label-ink:#1F2A55;--brass:#D6B054;--brass-d:#8C6A22;--hole:#1A2348}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--wood:#141A35;--on-wood:#F2EEDF;--on-wood-muted:#B5BCDB;--label:#3A3319;--label-ink:#F6EDC8;--brass:#B08C3C;--brass-d:#6F531A;--hole:#0A0E20}}
+:root[data-theme="dark"]{--wood:#141A35;--on-wood:#F2EEDF;--on-wood-muted:#B5BCDB;--label:#3A3319;--label-ink:#F6EDC8;--brass:#B08C3C;--brass-d:#6F531A;--hole:#0A0E20}
 .cote{border-top:4px solid var(--c,#ccc)}
 .shelf.favs .cote{border-top-color:var(--fav)}
 .spark{position:absolute;z-index:4;left:50%;top:45%;font-size:19px;line-height:1;color:var(--stamp);pointer-events:none;
@@ -311,6 +311,38 @@ h1{display:inline-block;background:var(--label);color:var(--label-ink);padding:1
 .detail h2{color:var(--ink)}
 .sheet{border-top:8px solid var(--b0)}
 @media (prefers-reduced-motion:reduce){.spark{display:none}}
+
+/* ===== Vue fiches ===== */
+.views{display:inline-flex;border-radius:8px;overflow:hidden;box-shadow:0 0 0 1.5px var(--on-wood-muted)}
+.views button{border:0;border-radius:0;background:transparent;color:var(--on-wood);font-weight:600;font-size:14px;padding:10px 14px}
+.views button[aria-pressed="true"]{background:var(--label);color:var(--label-ink)}
+#grid.fiches .grid{display:flex;flex-direction:column;gap:0}
+#grid.fiches details.home .grid{padding:4px 10px 12px}
+.row{display:flex;flex-direction:row;align-items:center;gap:12px;width:100%;text-align:left;color:var(--ink);background:var(--surface);border:0;border-radius:3px;padding:13px 30px 12px 12px;margin-top:-2px;
+  box-shadow:0 -1px 0 rgba(0,0,0,.14),0 1px 1px rgba(0,0,0,.08);position:relative;touch-action:pan-y;cursor:grab;transition:transform .3s cubic-bezier(.3,1.4,.5,1),box-shadow .2s;user-select:none;-webkit-user-select:none}
+.row:first-child{margin-top:0}
+.row::after{content:"›";position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:20px;transition:transform .2s}
+.row.dragging{transition:none;z-index:3;box-shadow:0 10px 18px rgba(0,0,0,.28);cursor:grabbing}
+.row.ready::after{transform:translateY(-50%) translateX(4px) scale(1.3);color:var(--stamp)}
+.row.pulled{transform:translateX(115%) rotate(7deg)!important;opacity:0;transition:transform .19s ease-in,opacity .19s ease-in}
+.row:focus-visible{outline:2px solid var(--stamp);outline-offset:2px}
+.r-cote{flex:none;width:46px;font:12px/1.2 "Special Elite","Courier New",monospace;color:var(--muted)}
+.r-main{min-width:0;flex:1}
+.r-main b{display:block;font-weight:600;font-size:15px;line-height:1.25}
+.r-main span{display:block;margin-top:2px;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r-main i{font-style:italic;margin-right:8px}
+.r-stamp{flex:none;color:var(--stamp);border:2px solid var(--stamp);border-radius:3px;padding:4px 5px 3px;font:700 10px/1 var(--f-body);letter-spacing:.08em;text-transform:uppercase;transform:rotate(-7deg)}
+.r-own{flex:none;font-size:12px;color:var(--muted)}
+.row.owned .r-main{opacity:.65}
+.hint{margin:0 0 -18px;color:var(--on-wood);font-size:14px;text-align:center}
+.nav{display:flex;gap:2px;margin-right:6px}
+.navb{border:0;background:none;color:var(--ink);font-size:24px;line-height:1;padding:2px 10px 6px}
+.navb:disabled{opacity:.25;cursor:default}
+.detail.from-right{animation:from-r .3s cubic-bezier(.2,.8,.25,1)}
+.detail.from-left{animation:from-l .3s cubic-bezier(.2,.8,.25,1)}
+@keyframes from-r{from{opacity:0;transform:translateX(70px) rotate(2deg)}}
+@keyframes from-l{from{opacity:0;transform:translateX(-70px) rotate(-2deg)}}
+@media (prefers-reduced-motion:reduce){.row,.row.pulled,.detail.from-right,.detail.from-left{transition:none;animation:none}}
 </style>
 </head>
 <body>
@@ -331,6 +363,10 @@ h1{display:inline-block;background:var(--label);color:var(--label-ink);padding:1
       <option value="author">Auteur (A–Z)</option>
       <option value="year">Parution récente</option>
     </select>
+    <div class="views" role="group" aria-label="Présentation">
+      <button type="button" data-v="covers" aria-pressed="true">Couvertures</button>
+      <button type="button" data-v="fiches" aria-pressed="false">Fiches</button>
+    </div>
     <button type="button" id="onlyRes" class="res-filter" aria-pressed="false" hidden>Réservés</button>
   </div>
   <main class="shelves" id="grid" aria-live="polite"><div class="loader" role="status"><i></i>Chargement de la liste…</div></main>
@@ -431,7 +467,14 @@ function startImg(img){ if(img.dataset.src&&!img.getAttribute("src")){ img.src=i
 function watchCovers(root,now){ for(const img of root.querySelectorAll("img[data-src]:not([src])")){ if(now||!io) startImg(img); else io.observe(img); } }
 const coll=new Intl.Collator("fr",{numeric:true});
 const tomeLabel=b=>b.series?(b.seriesNumber?`Tome ${b.seriesNumber}`:"Saga"):"";
-function card(b,showSeries){
+let VIEW="covers"; try{ if(localStorage.getItem("vue")==="fiches") VIEW="fiches"; }catch(e){}
+function card(b,showSeries){ return VIEW==="fiches"?rowCard(b,showSeries):coverCard(b,showSeries); }
+function rowCard(b,showSeries){
+  const ser=b.series&&b.seriesNumber?(showSeries?b.series+", ":"")+"n° "+b.seriesNumber:(showSeries&&b.series?b.series:"");
+  const flag=isRes(b)?`<span class="r-stamp">Réservé</span>`:b.owned?`<span class="r-own">À la maison</span>`:"";
+  return `<button class="book row${b.owned?" owned":isRes(b)?" res":""}" data-id="${esc(b.id)}"><span class="r-cote">${cote(b)}</span><span class="r-main"><b>${esc(b.title)}</b><span>${ser?`<i>${esc(ser)}</i> `:""}${esc(b.authors)}</span></span>${flag}</button>`;
+}
+function coverCard(b,showSeries){
   const t=b.series&&b.seriesNumber?`<span class="tome">${showSeries?esc(b.series)+", ":""}n° ${b.seriesNumber}</span>`:(showSeries&&b.series?`<span class="tome">${esc(b.series)}</span>`:"");
   const stamp=isRes(b)?`<span class="stamp" aria-hidden="true">Réservé</span>`:"";
   const html=`<button class="book${b.owned?" owned":isRes(b)?" res":""}" data-id="${esc(b.id)}"${isRes(b)?` aria-label="${esc(b.title)}, réservé"`:""}><div class="cover">${coverHTML(b)}<span class="cote" aria-hidden="true">${cote(b)}</span>${stamp}</div><div class="meta">${t}<b>${esc(b.title)}</b><span>${esc(b.authors)}</span></div></button>`;
@@ -489,7 +532,7 @@ function render(){
       const g=groups[n].sort(bySeriesOrder), want=g.filter(b=>!b.owned&&!isRes(b)), resv=g.filter(isRes), have=g.filter(b=>b.owned);
       const meta=seriesMeta[n]||{};
       const authors=[...new Set(g.map(b=>b.authors))].join(", ");
-      const status=(want.length||resv.length)?sentence([want.length&&`${want.length} à offrir`,resv.length&&`${resv.length} déjà réservé${resv.length>1?"s":""}`,have.length&&`${have.length} déjà à la maison`]):`Collection complète : ${have.length} livre${have.length>1?"s":""} à la maison.`;
+      const status=(want.length||resv.length)?sentence([want.length&&`${want.length} livre${want.length>1?"s":""}`,resv.length&&`${resv.length} déjà réservé${resv.length>1?"s":""}`,have.length&&`${have.length} déjà à la maison`]):`Collection complète : ${have.length} livre${have.length>1?"s":""} à la maison.`;
       const checked=meta.checkedAt?`<p class="checked">Liste vérifiée le ${fmtDate(meta.checkedAt)}</p>`:"";
       const note=meta.note?`<p class="note">${esc(meta.note)}</p>`:(!want.length&&!resv.length?`<p class="note">Mahé a tous les titres parus. Les nouveautés apparaîtront ici dès leur sortie.</p>`:"");
       let body="";
@@ -505,7 +548,7 @@ function render(){
       sortFlat(singles,"title");
       const sf=singles.filter(b=>!b.owned&&!isRes(b)), sr=singles.filter(isRes), sh=singles.filter(b=>b.owned);
       const inner=all?`<div class="grid">${singles.map(b=>card(b,true)).join("")}</div>`:`${sf.length?`<div class="grid">${sf.map(b=>card(b,true)).join("")}</div>`:""}${resvHTML(sr,true)}${sh.length?`<details class="home"${sf.length||sr.length?"":" open"}><summary>Déjà dans la bibliothèque <span>(${sh.length})</span></summary><div class="grid">${sh.map(b=>card(b,true)).join("")}</div></details>`:""}`;
-      html+=`<section class="shelf" style="--c:var(--b-other)" data-cote="DIV">${names.length?`<div class="shelf-head"><h2>Autres livres</h2><p class="status">${sentence([sf.length&&`${sf.length} à offrir`,sr.length&&`${sr.length} déjà réservé${sr.length>1?"s":""}`,sh.length&&`${sh.length} déjà à la maison`])}</p></div>`:""}${inner}</section>`;
+      html+=`<section class="shelf" style="--c:var(--b-other)" data-cote="DIV">${names.length?`<div class="shelf-head"><h2>Autres livres</h2><p class="status">${sentence([sf.length&&`${sf.length} livre${sf.length>1?"s":""}`,sr.length&&`${sr.length} déjà réservé${sr.length>1?"s":""}`,sh.length&&`${sh.length} déjà à la maison`])}</p></div>`:""}${inner}</section>`;
     }
     html+=secs.map((x,i)=>x.h(i)).join("");
   } else {
@@ -517,18 +560,19 @@ function render(){
   if(favs.length&&!(onlyRes&&adminKey)) html=`<section class="shelf favs" style="--c:var(--b-fav)" data-cote="★"><div class="shelf-head"><h2>Coups de cœur</h2></div><div class="grid">${favs.map(b=>card(b,true)).join("")}</div></section>`+html;
   /* garde les couvertures déjà affichées pour éviter tout clignotement */
   const keep={}; for(const img of $("#grid").querySelectorAll(".cover img.ok")){ const k=img.dataset.k||img.dataset.id; if(k)(keep[k]=keep[k]||[]).push(img); }
+  if(VIEW==="fiches"&&html){ let seen=false; try{seen=localStorage.getItem("vue-astuce")==="1"}catch(e){} if(!seen) html=`<p class="hint" id="swipe-hint">Glisse une fiche vers la droite pour l'ouvrir.</p>`+html; }
   $("#grid").innerHTML=html;
   for(const img of $("#grid").querySelectorAll(".cover img")){ const k=img.dataset.k||img.dataset.id, o=k&&keep[k]&&keep[k].shift(); if(o) img.replaceWith(o); }
   watchCovers($("#grid"),false);
   let k=0; const calmNow=$("#grid").classList.contains("calm")||REDUCED;
   for(const el of $("#grid").querySelectorAll(".shelf")){ const i=k++; el.style.setProperty("--s",Math.min(i,3)); if(!calmNow&&i>2&&revealIO){ el.classList.add("later"); revealIO.observe(el); } }
   const n=books.length, nw=books.filter(b=>!b.owned&&!isRes(b)).length, nr=books.filter(isRes).length;
-  $("#count").textContent=n?(q?`${free.length} idée${free.length>1?"s":""} sur ${nw} correspondent`:`${nw} idées de cadeau${nr?`, et ${nr} livre${nr>1?"s":""} déjà réservé${nr>1?"s":""}`:""}.`):"";
-  const e=$("#empty"); e.hidden=!!html; if(!html) e.textContent=n?(q?"Aucun livre ne correspond à cette recherche.":"Rien à offrir pour l'instant : Mahé a déjà tout !"):EMPTY_MSG;
+  $("#count").textContent=n?(q?`${free.length} livre${free.length>1?"s":""} sur ${nw} correspondent`:`${nw+nr} livres${nr?`, dont ${nr} déjà réservé${nr>1?"s":""}.`:""}`):"";
+  const e=$("#empty"); e.hidden=!!html; if(!html) e.textContent=n?(q?"Aucun livre ne correspond à cette recherche.":"La liste est vide pour l'instant."):EMPTY_MSG;
 }
 let seriesMeta={};
 let seriesCount={};
-$("#grid").addEventListener("click",e=>{const r=e.target.closest(".rbtn");if(r){showReserve(r.dataset.r);return}const b=e.target.closest(".book");if(b)showDetail(b.dataset.id)});
+$("#grid").addEventListener("click",e=>{if(swallow)return;const r=e.target.closest(".rbtn");if(r){showReserve(r.dataset.r);return}const b=e.target.closest(".book");if(b)showDetail(b.dataset.id)});
 $("#q").addEventListener("input",()=>{ $("#grid").classList.add("calm"); render(); });
 $("#onlyRes").addEventListener("click",e=>{ onlyRes=!onlyRes; e.currentTarget.setAttribute("aria-pressed",onlyRes); $("#grid").classList.remove("calm"); render(); });
 $("#sort").addEventListener("change",()=>{ $("#grid").classList.remove("calm"); if(document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.startViewTransition(render); else render();try{localStorage.setItem("view",$("#sort").value)}catch(e){}});
@@ -550,7 +594,7 @@ function showDetail(id){
   const facts=[b.year&&`Parution ${b.year}`,b.pages&&`${b.pages} pages`,b.publisher].filter(Boolean);
   const about=(seriesMeta[b.series]||{}).about;
   const syn=(b.synopsis?b.synopsis.split(/\n+/).map(p=>`<p>${esc(p)}</p>`).join(""):"")+(about?`<p class="label" style="margin-top:14px">La série</p><p>${esc(about)}</p>`:"")||`<p class="none">Pas de résumé pour ce livre.</p>`;
-  openSheet(`<div class="sheet-top"><span class="cote-big">${cote(b)}${b.series&&b.seriesNumber?" "+b.seriesNumber:""}</span><button id="close" class="close">Fermer</button></div>
+  openSheet(`<div class="sheet-top"><span class="cote-big">${cote(b)}${b.series&&b.seriesNumber?" "+b.seriesNumber:""}</span><span class="nav"><button id="prev" class="navb" aria-label="Fiche précédente">‹</button><button id="next" class="navb" aria-label="Fiche suivante">›</button></span><button id="close" class="close">Fermer</button></div>
   <div class="detail">
     <div class="cover">${coverHTML(b)}</div>
     <div>
@@ -568,7 +612,7 @@ function showDetail(id){
     <div class="syn">${b.synopsis?`<p class="label">Résumé</p>`:""}${syn}${reserveBox(b)}${adminBox(b)}</div>
   </div>`);
   $("#close").onclick=closeSheet;
-  wireReserve(b); wireAdmin(b);
+  wireReserve(b); wireAdmin(b); wireNav(b.id);
 }
 
 function reserveBox(b){
@@ -683,6 +727,50 @@ loadRes.then(()=>{
   else for(const b of document.querySelectorAll(".rbtn")) b.disabled=false;
   if(openId&&!$("#veil").hidden&&$("#rbox")===null) showDetail(openId);
 });
+
+/* ===== Vue « fiches » : on glisse une fiche vers la droite pour la sortir du tiroir ===== */
+let swallow=false, drag=null;
+function setView(v){
+  VIEW=v; try{localStorage.setItem("vue",v)}catch(e){}
+  for(const x of document.querySelectorAll(".views button")) x.setAttribute("aria-pressed",x.dataset.v===v);
+  $("#grid").classList.toggle("fiches",v==="fiches"); $("#grid").classList.remove("calm"); render();
+}
+document.querySelector(".views").addEventListener("click",e=>{const x=e.target.closest("button[data-v]"); if(x&&x.dataset.v!==VIEW) setView(x.dataset.v);});
+for(const x of document.querySelectorAll(".views button")) x.setAttribute("aria-pressed",x.dataset.v===VIEW);
+$("#grid").classList.toggle("fiches",VIEW==="fiches");
+const G=$("#grid");
+G.addEventListener("pointerdown",e=>{ if(VIEW!=="fiches"||e.button>0) return; const r=e.target.closest(".row"); if(!r) return; drag={r,x:e.clientX,y:e.clientY,dx:0,lock:null}; });
+G.addEventListener("pointermove",e=>{
+  if(!drag) return; const dx=e.clientX-drag.x, dy=e.clientY-drag.y;
+  if(!drag.lock){ if(Math.abs(dx)<8&&Math.abs(dy)<8) return; drag.lock=Math.abs(dx)>Math.abs(dy)?"x":"y"; if(drag.lock==="x"){ try{drag.r.setPointerCapture(e.pointerId)}catch(_){} drag.r.classList.add("dragging"); } }
+  if(drag.lock!=="x"){ drag=null; return; }
+  drag.dx=Math.max(0,dx); const d=drag.dx<120?drag.dx:120+(drag.dx-120)*.35;
+  drag.r.style.transform=`translateX(${d}px) rotate(${d/45}deg)`; drag.r.classList.toggle("ready",drag.dx>70);
+});
+const endDrag=()=>{
+  if(!drag) return; const {r,dx,lock}=drag; drag=null; if(lock!=="x") return;
+  swallow=true; setTimeout(()=>{swallow=false},350); r.classList.remove("dragging","ready");
+  if(dx>70){ r.classList.add("pulled"); if(navigator.vibrate) try{navigator.vibrate(14)}catch(_){}
+    try{localStorage.setItem("vue-astuce","1")}catch(_){} const h=$("#swipe-hint"); if(h) h.remove();
+    setTimeout(()=>{ showDetail(r.dataset.id); r.classList.remove("pulled"); r.style.transform=""; },190); }
+  else r.style.transform="";
+};
+G.addEventListener("pointerup",endDrag); G.addEventListener("pointercancel",endDrag);
+/* dans la fiche : glisser à gauche ou à droite passe à la fiche voisine */
+const order=()=>[...new Set([...G.querySelectorAll("[data-id]")].map(x=>x.dataset.id))];
+function go(id,dir){
+  const o=order(), i=o.indexOf(id), n=o[i+dir]; if(i<0||!n) return;
+  showDetail(n); const d=$("#sheet .detail"); if(d&&!REDUCED){ d.classList.add(dir>0?"from-right":"from-left"); }
+}
+function wireNav(id){
+  const o=order(), i=o.indexOf(id), pv=$("#prev"), nx=$("#next"); if(!pv) return;
+  pv.disabled=i<=0; nx.disabled=i<0||i>=o.length-1;
+  pv.onclick=()=>go(id,-1); nx.onclick=()=>go(id,1);
+}
+let sw=null;
+$("#sheet").addEventListener("pointerdown",e=>{ if(e.target.closest("input,textarea,button,a")) return; sw={x:e.clientX,y:e.clientY}; });
+$("#sheet").addEventListener("pointerup",e=>{ if(!sw||!openId) return; const dx=e.clientX-sw.x, dy=e.clientY-sw.y; sw=null;
+  if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5&&$("#sheet .detail")) go(openId,dx<0?1:-1); });
 Promise.all([fetch(DATA,{cache:"no-cache"}).then(r=>r.json()),fetch("covers/index.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({})),fetch("featured.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([d,m,fe])=>{
   featured=(fe&&fe.items)||[];
   local={}; for(const k in (m||{})) local[k]=m[k];
