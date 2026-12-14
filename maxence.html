@@ -420,6 +420,9 @@ details.home{background:rgba(255,255,255,.45)}
 .acts-row .acts .msg{text-align:center}
 .acts-row .stamp-btn{text-align:center;max-width:100%}
 .acts-row .acts + .acts .stamp-btn,.acts-row .acts:has(+ .acts) .stamp-btn{font-size:14px;letter-spacing:.06em;padding:10px 10px 9px}
+.acts-row .acts .stamp-btn{width:100%;min-height:62px;display:flex;align-items:center;justify-content:center}
+.acts-row .acts:only-child .stamp-btn{width:auto;min-width:170px}
+.acts-row .acts + .acts .stamp-btn,.acts-row .acts:has(+ .acts) .stamp-btn{font-size:14px;letter-spacing:.06em;padding:8px 8px 7px}
 </style>
 </head>
 <body>
@@ -681,7 +684,7 @@ function reserveBox(b){
   if(isRes(b)) return `<div class="acts" id="rbox"><span class="stamp-btn is-static">Réservé</span><div class="r-row" id="r-actions"><button id="r-undo" class="linkish">Annuler la réservation</button></div><div class="msg" id="r-msg" aria-live="polite"></div></div>`;
   return `<div class="acts" id="rbox"><button class="stamp-btn" id="r-stamp">Réserver</button><div class="msg" id="r-msg" aria-live="polite"></div></div>`;
 }
-function showReserve(id){
+function showReserve(id,fromDetail){
   const b=books.find(x=>x.id===id); if(!b||!RES_ON||b.owned) return;
   if(isRes(b)){showDetail(id);return}
   openId=id;
@@ -692,7 +695,7 @@ function showReserve(id){
     <div class="r-row"><button class="primary" id="r-go" type="submit">Confirmer la réservation</button><button type="button" id="r-cancel">Annuler</button></div>
     <div class="msg notice" id="r-msg" aria-live="polite"></div></form>
   </div></div>`);
-  $("#r-cancel").onclick=closeSheet;
+  $("#r-cancel").onclick=()=>fromDetail?showDetail(id):closeSheet();
   setTimeout(()=>{try{$("#r-name").focus({preventScroll:true})}catch(e){}},250);
   $("#rform").onsubmit=async ev=>{
     ev.preventDefault(); const go=$("#r-go"), msg=$("#r-msg");
@@ -703,7 +706,7 @@ function showReserve(id){
       if(d.ok){mine[b.id]=1;saveMine();const cv=document.querySelector(".rpop .cover");if(cv){cv.insertAdjacentHTML("beforeend",'<span class="stamp thump" aria-hidden="true">Réservé</span>');cv.classList.add("thumped");if(navigator.vibrate)try{navigator.vibrate(18)}catch(_){}}}
       render();
       $("#rform").outerHTML=`<p class="done-msg">${d.ok?"C'est réservé, merci !":"Quelqu'un vient juste de le réserver."}</p>${d.ok?`<p class="due">Réservé le ${new Date().toLocaleDateString("fr-FR",{day:"numeric",month:"short",year:"numeric"})}</p>`:""}<div class="r-row"><button class="primary" id="r-ok" type="button">OK</button></div>`;
-      $("#r-ok").onclick=closeSheet;
+      $("#r-ok").onclick=()=>fromDetail?showDetail(id):closeSheet();
     }catch(e){go.disabled=false;go.textContent="Confirmer la réservation";msg.style.color="var(--danger)";msg.textContent="La réservation n'a pas pu être enregistrée. Réessayez dans un instant.";}
   };
 }
@@ -713,7 +716,7 @@ async function callReserve(payload){
   return d;
 }
 function wireReserve(b){
-  const st=$("#r-stamp"); if(st) st.onclick=()=>showReserve(b.id);
+  const st=$("#r-stamp"); if(st) st.onclick=()=>showReserve(b.id,true);
   const msg=$("#r-msg"), go=$("#r-go"), undo=$("#r-undo");
   const busy=(el,t)=>{el.disabled=true;el.textContent=t};
   const done=()=>{render(); if(openId===b.id) showDetail(b.id);};
