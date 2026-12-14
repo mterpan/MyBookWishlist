@@ -7,110 +7,120 @@
 <meta name="description" content="Les listes de souhaits de livres de Maxence et de Mahé.">
 <script>if(location.hash.length>1)location.replace("maxence.html"+location.hash)</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@800&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Figtree:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@700;800&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Figtree:wght@400;500;600&family=Special+Elite&display=swap">
 <style>
-/* Layout: two shelves side by side, each a doorway into one list */
+/* Layout: an oak card-catalogue cabinet; each list is a drawer you pull open */
 :root{
-  --bg:#F2F3F6; --surface:#FFFFFF; --ink:#1A1D33; --muted:#5E6378; --line:#DADDE6;
-  --blue:#2F45C8; --green:#0E7C61;
-  --shadow:0 1px 2px rgba(26,29,51,.08),0 6px 18px rgba(26,29,51,.10);
-  --f-display:"Young Serif",Georgia,"Times New Roman",serif;
-  --f-body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --wall:#D5DED6; --ink:#1E2225; --muted:#4F5754;
+  --oak:#B98957; --oak-d:#9A6B3B; --oak-dd:#6E4A26; --oak-l:#D1A673;
+  --brass:#C9A24A; --brass-l:#EED48A; --brass-d:#8C6A22;
+  --bristol:#FFFFFF; --mahe:#FBE7A0; --mahe-ink:#1F2A55; --rule:#C8372D;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#12141F; --surface:#1B1E2D; --ink:#E9EAF2; --muted:#9A9FB5; --line:#2C3044;
-  --blue:#8C9CFF; --green:#5FD3AE; --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.35); color-scheme:dark}}
+  --wall:#151A18; --ink:#ECEDEA; --muted:#A8B0AC;
+  --oak:#6B4A2C; --oak-d:#563A21; --oak-dd:#3A2614; --oak-l:#83603D;
+  --brass:#B08C3C; --brass-l:#D8BC70; --brass-d:#6F531A; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#12141F; --surface:#1B1E2D; --ink:#E9EAF2; --muted:#9A9FB5; --line:#2C3044;
-  --blue:#8C9CFF; --green:#5FD3AE; --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.35); color-scheme:dark}
+  --wall:#151A18; --ink:#ECEDEA; --muted:#A8B0AC;
+  --oak:#6B4A2C; --oak-d:#563A21; --oak-dd:#3A2614; --oak-l:#83603D;
+  --brass:#B08C3C; --brass-l:#D8BC70; --brass-d:#6F531A; color-scheme:dark}
 *{box-sizing:border-box}
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--f-body);
-  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:40px 56px}
-.wrap{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
-h1{font:400 clamp(30px,7vw,44px)/1.1 var(--f-display);margin:0;text-wrap:balance}
-.intro{color:var(--muted);margin:8px 0 0;max-width:52ch}
-.lists{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
-.card{--c:var(--blue);display:flex;flex-direction:column;gap:18px;padding:22px;background:var(--surface);border-radius:14px;box-shadow:var(--shadow);text-decoration:none;color:inherit;border:1px solid var(--line);transition:transform .15s ease}
-.card:hover{transform:translateY(-3px)}
-.card:focus-visible{outline:2px solid var(--c);outline-offset:3px}
-.card.mahe{--c:var(--green)}
-.spines{display:flex;align-items:flex-end;gap:5px;height:84px}
-.spines i{display:block;width:16px;border-radius:2px 2px 0 0;background:var(--c)}
-.spines i:nth-child(1){height:62%;opacity:.55}.spines i:nth-child(2){height:88%}.spines i:nth-child(3){height:74%;opacity:.75}
-.spines i:nth-child(4){height:100%;opacity:.4;width:22px}.spines i:nth-child(5){height:68%;opacity:.9}.spines i:nth-child(6){height:80%;opacity:.6}
-.who{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--c)}
-.card h2{font:400 clamp(22px,4.5vw,26px)/1.15 var(--f-display);margin:2px 0 6px}
-.card p{margin:0;color:var(--muted)}
-.go{margin-top:auto;font-weight:600;color:var(--c)}
-.n{font-variant-numeric:tabular-nums}
-@media (prefers-reduced-motion:reduce){.card{transition:none}}
-@view-transition{navigation:auto}
-::view-transition-old(root){animation:vt-out .18s ease both}
-::view-transition-new(root){animation:vt-in .26s ease both}
-@keyframes vt-out{to{opacity:0}}
-@keyframes vt-in{from{opacity:0}}
-.wrap{animation:page-in .35s ease both}
-.card{animation:page-in .45s ease both}.card.mahe{animation-delay:.07s}
-@keyframes page-in{from{opacity:0;transform:translateY(10px)}}
-@media (prefers-reduced-motion:reduce){.wrap,.card{animation:none}::view-transition-old(root),::view-transition-new(root){animation:none}}
+body{margin:0;min-height:100vh;min-height:100dvh;background:var(--wall);color:var(--ink);font:15px/1.5 "Figtree",system-ui,sans-serif;
+  padding:40px max(16px,env(safe-area-inset-right,0px)) 56px max(16px,env(safe-area-inset-left,0px));display:flex;justify-content:center}
+.wrap{width:100%;max-width:520px;display:flex;flex-direction:column;align-items:center}
 
-/* ===== Thème « fichier de bibliothèque » : une fiche par liste ===== */
-:root{--bg:#DEE1DC;--surface:#FFFFFF;--ink:#1E2225;--muted:#5B6166;--rule:#C8372D;--mahe:#FBE7A0;--mahe-ink:#1F2A55}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141617;--surface:#1D2022;--ink:#ECEDEA;--muted:#A3A8AB;--rule:#E0675C;--mahe:#3A3319;--mahe-ink:#F3EED8}}
-:root[data-theme="dark"]{--bg:#141617;--surface:#1D2022;--ink:#ECEDEA;--muted:#A3A8AB;--rule:#E0675C;--mahe:#3A3319;--mahe-ink:#F3EED8}
-h1{font:400 clamp(34px,8vw,50px)/1.05 "Newsreader",Georgia,serif;letter-spacing:-.01em}
-.lists{gap:44px 20px;padding-top:16px}
-.card{position:relative;border:0;border-radius:0 3px 3px 3px;box-shadow:0 1px 0 rgba(30,34,37,.12);padding:22px 20px 20px;gap:10px;background:var(--surface)}
-.card::before{content:"";position:absolute;left:0;top:-14px;width:min(40%,150px);height:16px;background:inherit;border-radius:6px 6px 0 0}
-.card:hover{transform:translateY(-2px)}
-.who{text-transform:none;letter-spacing:0;font-size:14px;font-weight:500;color:var(--muted)}
-.card h2{font:500 clamp(24px,5vw,30px)/1.1 "Newsreader",Georgia,serif;margin:2px 0 8px;padding-bottom:10px;border-bottom:1.5px solid var(--rule)}
-.card p{color:var(--ink)}
-.go{color:var(--ink);font-weight:500;text-decoration:underline;text-underline-offset:3px;margin-top:8px}
-.card.mahe{background:var(--mahe);color:var(--mahe-ink);border-radius:2px 14px 14px 14px}
-.card.mahe::before{border-radius:12px 12px 0 0}
-.card.mahe h2{font:800 clamp(26px,6vw,32px)/1.05 "Grandstander","Trebuchet MS",sans-serif;border-bottom:0;padding-bottom:0}
-.card.mahe .who,.card.mahe p,.card.mahe .go{color:var(--mahe-ink)}
+/* le meuble */
+.cabinet{width:100%;position:relative;padding:0 14px 26px;background:
+  repeating-linear-gradient(92deg,rgba(0,0,0,.035) 0 2px,transparent 2px 9px),
+  linear-gradient(180deg,var(--oak-l),var(--oak) 18%,var(--oak-d));
+  border-radius:6px 6px 3px 3px;box-shadow:0 18px 30px -18px rgba(40,25,10,.6),inset 0 0 0 2px rgba(0,0,0,.08)}
+.cabinet::after{content:"";position:absolute;left:8px;right:8px;bottom:-14px;height:14px;background:linear-gradient(var(--oak-d),var(--oak-dd));border-radius:0 0 4px 4px}
+.top{margin:0 -22px 22px;padding:18px 20px 16px;background:linear-gradient(180deg,var(--oak-l),var(--oak-d));border-radius:6px;box-shadow:0 4px 0 var(--oak-dd);display:flex;justify-content:center}
+.plate{background:linear-gradient(160deg,var(--brass-l),var(--brass) 45%,var(--brass-d));border-radius:4px;padding:8px 18px 7px;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 2px 3px rgba(0,0,0,.35);position:relative}
+.plate::before,.plate::after{content:"";position:absolute;top:50%;width:5px;height:5px;margin-top:-2.5px;border-radius:50%;background:var(--brass-d);box-shadow:inset 0 1px 1px rgba(255,255,255,.5)}
+.plate::before{left:6px}.plate::after{right:6px}
+h1{margin:0;font:500 clamp(22px,6vw,28px)/1.1 "Newsreader",Georgia,serif;color:#3B2A0C;letter-spacing:.01em;text-shadow:0 1px 0 rgba(255,255,255,.45)}
 
-.card{animation:fiche-in .6s cubic-bezier(.2,.8,.25,1) backwards;transform-origin:0 100%}.card.mahe{animation-delay:.09s}
-@keyframes fiche-in{0%{opacity:0;transform:translateY(46px) rotate(-1.6deg)}60%{opacity:1}100%{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.card{animation:none}}
+.drawers{display:flex;flex-direction:column;gap:18px}
+.drawer{position:relative;display:block;text-decoration:none;color:inherit;height:168px;border-radius:4px;perspective:700px;-webkit-tap-highlight-color:transparent}
+.slot{position:absolute;inset:0;background:var(--oak-dd);border-radius:4px;box-shadow:inset 0 6px 10px rgba(0,0,0,.55)}
+/* les fiches qui dépassent quand on tire le tiroir */
+.peek{position:absolute;left:10%;right:10%;top:0;height:60px;overflow:hidden;z-index:1;pointer-events:none}
+.peek i{position:absolute;bottom:-44px;width:30%;height:70px;border-radius:8px 8px 0 0;box-shadow:0 -1px 0 rgba(0,0,0,.15);transition:transform .38s cubic-bezier(.3,1.5,.5,1)}
+.peek i:nth-child(1){left:3%;background:var(--c1);--up:-30px}.peek i:nth-child(2){left:35%;background:var(--c2);--up:-40px;transition-delay:.06s}.peek i:nth-child(3){left:67%;background:var(--c3);--up:-26px;transition-delay:.12s}
+.front{position:absolute;inset:0;z-index:2;border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+  background:repeating-linear-gradient(90deg,rgba(0,0,0,.04) 0 1px,transparent 1px 7px),linear-gradient(180deg,var(--oak-l),var(--oak) 60%,var(--oak-d));
+  box-shadow:inset 0 0 0 3px rgba(0,0,0,.12),inset 0 2px 0 rgba(255,255,255,.25),0 3px 0 var(--oak-dd);transition:transform .45s cubic-bezier(.2,.9,.25,1.15),box-shadow .45s}
+.holder{position:relative;padding:5px;border-radius:3px;background:linear-gradient(160deg,var(--brass-l),var(--brass) 50%,var(--brass-d));box-shadow:0 2px 3px rgba(0,0,0,.35);min-width:62%}
+.label{display:block;padding:8px 12px 7px;border-radius:1px;text-align:center;background:var(--bristol);color:#1E2225;box-shadow:inset 0 1px 2px rgba(0,0,0,.25)}
+.label b{display:block;font:500 24px/1.1 "Newsreader",Georgia,serif}
+.label span{display:block;min-height:1em;font:13px/1.3 "Special Elite","Courier New",monospace;color:#4A4F52;margin-top:3px}
+.mahe .label{background:var(--mahe);color:var(--mahe-ink)}
+.mahe .label b{font:800 27px/1 "Grandstander","Trebuchet MS",sans-serif}
+.mahe .label span{color:#3B4470}
+.pull{width:84px;height:22px;border-radius:0 0 40px 40px;border:5px solid var(--brass);border-top:0;box-shadow:0 3px 3px rgba(0,0,0,.3),inset 0 -2px 0 var(--brass-l);position:relative}
+.pull::before,.pull::after{content:"";position:absolute;top:-6px;width:14px;height:8px;border-radius:2px;background:linear-gradient(var(--brass-l),var(--brass-d))}
+.pull::before{left:-9px}.pull::after{right:-9px}
+.drawer:focus-visible{outline:3px solid var(--brass-l);outline-offset:4px}
+
+/* ouverture : le tiroir sort, les fiches se lèvent */
+.drawer:hover .front{transform:translateY(3px)}
+.drawer.open .front{transform:translateY(26px) scale(1.04);box-shadow:inset 0 0 0 3px rgba(0,0,0,.12),0 18px 22px -8px rgba(0,0,0,.55)}
+.drawer.open .peek i{transform:translateY(var(--up))}
+/* arrivée : les tiroirs entrouverts se referment d'un coup sec */
+.front{animation:shut .7s cubic-bezier(.5,0,.3,1.3) backwards}
+.mahe .front{animation-delay:.12s}
+@keyframes shut{0%{transform:translateY(34px) scale(1.04)}70%{transform:translateY(-3px)}100%{transform:none}}
+.cabinet{animation:rattle .18s ease-out .62s}
+@keyframes rattle{0%,100%{transform:none}50%{transform:translateY(1.5px)}}
+@media (prefers-reduced-motion:reduce){.front,.cabinet{animation:none}.front,.peek i{transition:none}}
+.foot{margin-top:34px;color:var(--muted);font-size:13px;text-align:center}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <h1>Nos listes de livres</h1>
-  </header>
-  <main class="lists">
-    <a class="card" href="maxence.html">
-      <div>
-        <div class="who">Romans, SF et BD</div>
-        <h2>La liste de Maxence</h2>
-        <p class="n" id="n-max">Romans, science-fiction, BD et éditions illustrées</p>
-      </div>
-      <span class="go">Ouvrir la liste</span>
-    </a>
-    <a class="card mahe" href="mahe.html">
-      <div>
-        <div class="who">Albums jeunesse</div>
-        <h2>La liste de Mahé</h2>
-        <p class="n" id="n-mahe">Ses séries préférées et les tomes qui lui manquent</p>
-      </div>
-      <span class="go">Ouvrir la liste</span>
-    </a>
-  </main>
+  <div class="cabinet">
+    <div class="top"><div class="plate"><h1>Nos listes de livres</h1></div></div>
+    <nav class="drawers" aria-label="Listes">
+      <a class="drawer mahe" href="mahe.html" style="--c1:#F8D2CB;--c2:#D2EAC8;--c3:#D4E2F7">
+        <span class="slot"></span>
+        <span class="peek" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="front">
+          <span class="holder"><span class="label"><b>Mahé</b><span>albums jeunesse</span><span id="n-mahe"></span></span></span>
+          <span class="pull" aria-hidden="true"></span>
+        </span>
+      </a>
+      <a class="drawer max" href="maxence.html" style="--c1:#FFFFFF;--c2:#F1F1EC;--c3:#FFFFFF">
+        <span class="slot"></span>
+        <span class="peek" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="front">
+          <span class="holder"><span class="label"><b>Maxence</b><span>romans, SF et BD</span><span id="n-max"></span></span></span>
+          <span class="pull" aria-hidden="true"></span>
+        </span>
+      </a>
+    </nav>
+  </div>
 </div>
 <script>
+const plural=(n,s)=>`${n} ${s}${n>1?"s":""}`;
 fetch("books.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{
   const n=Array.isArray(d)?d.length:(d.books||[]).length;
-  document.getElementById("n-max").textContent=`${n} livres, dont des éditions illustrées`;
+  document.getElementById("n-max").textContent=`${plural(n,"livre")} à offrir`;
 }).catch(()=>{});
 fetch("mahe.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{
-  const b=Array.isArray(d)?d:(d.books||[]), w=b.filter(x=>!x.owned).length, s=new Set(b.map(x=>x.series).filter(Boolean)).size;
-  document.getElementById("n-mahe").textContent=`${w} idées de cadeau dans ${s} séries`;
+  const b=Array.isArray(d)?d:(d.books||[]), w=b.filter(x=>!x.owned).length;
+  document.getElementById("n-mahe").textContent=`${plural(w,"livre")} à offrir`;
 }).catch(()=>{});
+/* on tire le tiroir avant de changer de page */
+const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+for(const a of document.querySelectorAll(".drawer")) a.addEventListener("click",e=>{
+  if(calm||e.metaKey||e.ctrlKey||e.shiftKey) return;
+  e.preventDefault(); a.classList.add("open");
+  if(navigator.vibrate) try{navigator.vibrate(12)}catch(_){}
+  setTimeout(()=>{location.href=a.href},520);
+});
+addEventListener("pageshow",e=>{ if(e.persisted) for(const a of document.querySelectorAll(".drawer.open")) a.classList.remove("open"); });
 </script>
 </body>
 </html>
