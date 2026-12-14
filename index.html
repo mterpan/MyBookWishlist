@@ -72,13 +72,16 @@ h1{font:400 clamp(34px,8vw,50px)/1.05 "Newsreader",Georgia,serif;letter-spacing:
 .card.mahe::before{border-radius:12px 12px 0 0}
 .card.mahe h2{font:800 clamp(26px,6vw,32px)/1.05 "Grandstander","Trebuchet MS",sans-serif;border-bottom:0;padding-bottom:0}
 .card.mahe .who,.card.mahe p,.card.mahe .go{color:var(--mahe-ink)}
+
+.card{animation:fiche-in .6s cubic-bezier(.2,.8,.25,1) backwards;transform-origin:0 100%}.card.mahe{animation-delay:.09s}
+@keyframes fiche-in{0%{opacity:0;transform:translateY(46px) rotate(-1.6deg)}60%{opacity:1}100%{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.card{animation:none}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <h1>Nos listes de livres</h1>
-    <p class="intro">Une idée de cadeau ? Choisissez une liste, puis touchez un livre pour voir sa couverture et son résumé.</p>
   </header>
   <main class="lists">
     <a class="card" href="maxence.html">

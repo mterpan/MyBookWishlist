@@ -263,6 +263,20 @@ button.primary{border-radius:10px;font-family:var(--f-display);font-weight:700;f
 .shelf > .grid{content-visibility:auto;contain-intrinsic-size:auto 420px}
 .shelf.favs{border-top:0;border-top-left-radius:2px}
 .shelf.favs::before{width:min(30%,130px)}
+
+/* ===== Animations des fiches =====
+   À l'ouverture, les fiches sortent du tiroir l'une après l'autre.
+   Quand on réserve, le tampon s'abat sur la couverture. */
+.book{animation:none}
+.shelf{animation:fiche-in .6s cubic-bezier(.2,.8,.25,1) both;animation-delay:calc(var(--s,0) * 90ms);transform-origin:0 100%}
+@keyframes fiche-in{0%{opacity:0;transform:translateY(46px) rotate(-1.6deg)}60%{opacity:1}100%{opacity:1;transform:none}}
+#grid.calm .shelf{animation:none}
+.stamp.thump{animation:thump .42s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes thump{0%{opacity:0;transform:rotate(-11deg) scale(2.1)}55%{opacity:1;transform:rotate(-11deg) scale(.94)}100%{opacity:1;transform:rotate(-11deg) scale(1)}}
+.rpop .cover.thumped{animation:jolt .3s ease-out .16s}
+.rpop .stamp{font-size:10px;letter-spacing:.03em;border-width:2px;padding:4px 1px 3px;left:4%;right:4%}
+@keyframes jolt{0%,100%{transform:none}35%{transform:translateY(3px) scale(.985)}}
+@media (prefers-reduced-motion:reduce){.shelf,.stamp.thump,.rpop .cover.thumped{animation:none!important}}
 </style>
 </head>
 <body>
@@ -450,13 +464,13 @@ function render(){
   }
   if(io) io.disconnect();
   const favs=free.filter(b=>rank(b)<999).sort((a,b)=>rank(a)-rank(b)||(a.seriesNumber||99)-(b.seriesNumber||99)||coll.compare(a.title,b.title));
-  if(favs.length&&!(onlyRes&&adminKey)) html=`<section class="shelf favs" style="--c:var(--b-fav)"><div class="shelf-head"><h2>Coups de cœur</h2><p class="status">Les livres qu'on aimerait le plus voir arriver.</p></div><div class="grid">${favs.map(b=>card(b,true)).join("")}</div></section>`+html;
+  if(favs.length&&!(onlyRes&&adminKey)) html=`<section class="shelf favs" style="--c:var(--b-fav)"><div class="shelf-head"><h2>Coups de cœur</h2></div><div class="grid">${favs.map(b=>card(b,true)).join("")}</div></section>`+html;
   /* garde les couvertures déjà affichées pour éviter tout clignotement */
   const keep={}; for(const img of $("#grid").querySelectorAll(".cover img.ok")){ const k=img.dataset.k||img.dataset.id; if(k)(keep[k]=keep[k]||[]).push(img); }
   $("#grid").innerHTML=html;
   for(const img of $("#grid").querySelectorAll(".cover img")){ const k=img.dataset.k||img.dataset.id, o=k&&keep[k]&&keep[k].shift(); if(o) img.replaceWith(o); }
   watchCovers($("#grid"),false);
-  let k=0; for(const el of $("#grid").querySelectorAll(".book")){ el.style.setProperty("--i",Math.min(k++,12)); }
+  let k=0; for(const el of $("#grid").querySelectorAll(".shelf")){ el.style.setProperty("--s",Math.min(k++,6)); }
   const n=books.length, nw=books.filter(b=>!b.owned&&!isRes(b)).length, nr=books.filter(isRes).length;
   $("#count").textContent=n?(q?`${free.length} idée${free.length>1?"s":""} sur ${nw} correspondent`:`${nw} idées de cadeau${nr?`, et ${nr} livre${nr>1?"s":""} déjà réservé${nr>1?"s":""}`:""}.`):"";
   const e=$("#empty"); e.hidden=!!html; if(!html) e.textContent=n?(q?"Aucun livre ne correspond à cette recherche.":"Rien à offrir pour l'instant : Mahé a déjà tout !"):EMPTY_MSG;
@@ -534,9 +548,9 @@ function showReserve(id){
     try{
       const d=await callReserve({action:"reserve",id:b.id,title:b.title,name:($("#r-name").value||"").trim()});
       if(!d.ok&&d.error!=="already") throw 0;
-      if(d.ok){mine[b.id]=1;saveMine();}
+      if(d.ok){mine[b.id]=1;saveMine();const cv=document.querySelector(".rpop .cover");if(cv){cv.insertAdjacentHTML("beforeend",'<span class="stamp thump" aria-hidden="true">Réservé</span>');cv.classList.add("thumped");}}
       render();
-      $("#rform").outerHTML=`<p class="done-msg">${d.ok?"C'est réservé, merci ! Le livre apparaît maintenant dans la section « Réservé ».":"Quelqu'un vient juste de le réserver."}</p><div class="r-row"><button class="primary" id="r-ok" type="button">OK</button></div>`;
+      $("#rform").outerHTML=`<p class="done-msg">${d.ok?"C'est réservé, merci !":"Quelqu'un vient juste de le réserver."}</p><div class="r-row"><button class="primary" id="r-ok" type="button">OK</button></div>`;
       $("#r-ok").onclick=closeSheet;
     }catch(e){go.disabled=false;go.textContent="Confirmer la réservation";msg.style.color="var(--danger)";msg.textContent="La réservation n'a pas pu être enregistrée. Réessayez dans un instant.";}
   };
