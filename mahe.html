@@ -296,10 +296,14 @@ h1{display:inline-block;background:var(--label);color:var(--label-ink);padding:1
 .cote-big{font:14px/1 "Special Elite","Courier New",monospace;color:var(--muted);margin-right:auto;letter-spacing:.04em}
 .sheet-top{justify-content:space-between;align-items:center}
 @media (prefers-reduced-motion:reduce){.shelf.later{opacity:1;transform:none}}
-:root{--wood:#27346A;--wood-grain:repeating-linear-gradient(91deg,rgba(255,255,255,.035) 0 2px,transparent 2px 12px),repeating-linear-gradient(89deg,rgba(0,0,0,.06) 0 1px,transparent 1px 21px);
-  --on-wood:#F6F2E4;--on-wood-muted:#C9CFEA;--label:#FBE7A0;--label-ink:#1F2A55;--brass:#D6B054;--brass-d:#8C6A22;--hole:#1A2348}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--wood:#141A35;--on-wood:#F2EEDF;--on-wood-muted:#B5BCDB;--label:#3A3319;--label-ink:#F6EDC8;--brass:#B08C3C;--brass-d:#6F531A;--hole:#0A0E20}}
-:root[data-theme="dark"]{--wood:#141A35;--on-wood:#F2EEDF;--on-wood-muted:#B5BCDB;--label:#3A3319;--label-ink:#F6EDC8;--brass:#B08C3C;--brass-d:#6F531A;--hole:#0A0E20}
+:root{--wood:#FFFFFF;--wood-grain:linear-gradient(transparent,transparent);
+  --on-wood:#1F2A55;--on-wood-muted:#56607F;--label:#FBE7A0;--label-ink:#1F2A55;--brass:#D6B054;--brass-d:#8C6A22;--hole:#FFFFFF;--b-other:#F1F3F8;--b-fav:#FFFFFF}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--wood:#121624;--on-wood:#EEF0F8;--on-wood-muted:#A7AEC8;--label:#3A3319;--label-ink:#F6EDC8;--brass:#B08C3C;--brass-d:#6F531A;--hole:#121624;--b-other:#1C2133;--b-fav:#1C2133}}
+:root[data-theme="dark"]{--wood:#121624;--on-wood:#EEF0F8;--on-wood-muted:#A7AEC8;--label:#3A3319;--label-ink:#F6EDC8;--brass:#B08C3C;--brass-d:#6F531A;--hole:#121624;--b-other:#1C2133;--b-fav:#1C2133}
+.shelf{box-shadow:0 1px 3px rgba(31,42,85,.18),0 0 0 1px rgba(31,42,85,.06)}
+.shelf.favs{box-shadow:0 1px 3px rgba(31,42,85,.18),0 0 0 1px rgba(224,72,58,.25)}
+.shelf::after{box-shadow:inset 0 2px 3px rgba(31,42,85,.35),0 0 0 1px rgba(31,42,85,.1)}
+.views{box-shadow:0 0 0 1.5px var(--line)}
 .cote{border-top:4px solid var(--c,#ccc)}
 .shelf.favs .cote{border-top-color:var(--fav)}
 .spark{position:absolute;z-index:4;left:50%;top:45%;font-size:19px;line-height:1;color:var(--stamp);pointer-events:none;
@@ -343,6 +347,39 @@ h1{display:inline-block;background:var(--label);color:var(--label-ink);padding:1
 @keyframes from-r{from{opacity:0;transform:translateX(70px) rotate(2deg)}}
 @keyframes from-l{from{opacity:0;transform:translateX(-70px) rotate(-2deg)}}
 @media (prefers-reduced-motion:reduce){.row,.row.pulled,.detail.from-right,.detail.from-left{transition:none;animation:none}}
+
+/* ===== Le tas de fiches (vue Fiches) ===== */
+#grid.fiches{gap:0;padding-top:20px}
+#grid.fiches .shelf{margin-top:-26px;padding:16px 16px 14px;transform:rotate(var(--rot,0deg));transition:transform .35s cubic-bezier(.2,.9,.3,1.2),margin .35s ease,box-shadow .3s,opacity .3s;
+  box-shadow:0 -2px 6px rgba(0,0,0,.12),0 1px 0 rgba(0,0,0,.1);animation:none}
+#grid.fiches .shelf:first-of-type{margin-top:6px}
+#grid.fiches .shelf::after{display:none}
+#grid.fiches .shelf:not(.open) > :not(.shelf-head){display:none}
+#grid.fiches .shelf:not(.open) .shelf-head{padding-bottom:32px;border-bottom:0}
+#grid.fiches .shelf:not(.open) .by-line,#grid.fiches .shelf:not(.open) .status{display:none}
+#grid.fiches .hint{margin:0 0 18px}
+@media (max-width:560px){.veil.full .detail{grid-template-columns:120px minmax(0,1fr)}.veil.full .syn{grid-column:1/-1}}
+#grid.fiches .shelf-head{cursor:pointer;-webkit-tap-highlight-color:transparent}
+#grid.fiches .shelf-head h2{font-size:clamp(20px,5vw,24px)}
+#grid.fiches .shelf.open{transform:translateY(-6px) rotate(0deg) scale(1.01);margin-top:4px;margin-bottom:26px;padding-bottom:40px;z-index:2;
+  box-shadow:0 18px 30px -8px rgba(0,0,0,.35)}
+#grid.fiches .shelf.open::after{display:block}
+#grid.fiches .shelf.open + .shelf{margin-top:0}
+#grid.fiches .shelf.open .row{animation:row-in .35s cubic-bezier(.2,.8,.25,1) both}
+#grid.fiches .shelf.open .row:nth-child(2){animation-delay:30ms}#grid.fiches .shelf.open .row:nth-child(3){animation-delay:60ms}#grid.fiches .shelf.open .row:nth-child(4){animation-delay:90ms}#grid.fiches .shelf.open .row:nth-child(n+5){animation-delay:120ms}
+@keyframes row-in{from{opacity:0;transform:translateY(-8px)}}
+.row{cursor:pointer;touch-action:auto}
+/* la fiche du livre posée devant soi, en plein écran */
+#grid.swept .shelf{opacity:0;transform:translateY(40px) scale(.94) rotate(var(--rot,0deg));transition:opacity .25s ease,transform .3s ease}
+.veil.full{align-items:center;padding:max(14px,env(safe-area-inset-top,0px)) 12px max(14px,env(safe-area-inset-bottom,0px));background:rgba(10,12,22,.25)}
+.veil.full .sheet{max-width:620px;max-height:none;height:auto;max-height:calc(100dvh - 28px);border-radius:4px;animation:pose .55s cubic-bezier(.2,.9,.3,1.15) both;
+  box-shadow:0 12px 30px rgba(0,0,0,.3);padding:22px 20px 26px}
+@keyframes pose{0%{opacity:0;transform:translateY(-70px) scale(1.14) rotate(-5deg);box-shadow:0 50px 70px rgba(0,0,0,.35)}65%{opacity:1;transform:translateY(5px) scale(.992) rotate(.5deg)}100%{opacity:1;transform:none}}
+.veil.full.closing{animation:fade-out .22s ease both}
+.veil.full.closing .sheet{animation:lift .22s ease-in both}
+@keyframes lift{to{opacity:0;transform:translate(60px,-40px) rotate(6deg) scale(1.04)}}
+.veil.full .detail{grid-template-columns:minmax(120px,38%) minmax(0,1fr)}
+@media (prefers-reduced-motion:reduce){#grid.fiches .shelf,#grid.fiches .shelf.open .row,.veil.full .sheet,.veil.full.closing .sheet{animation:none;transition:none}}
 </style>
 </head>
 <body>
@@ -560,8 +597,9 @@ function render(){
   if(favs.length&&!(onlyRes&&adminKey)) html=`<section class="shelf favs" style="--c:var(--b-fav)" data-cote="★"><div class="shelf-head"><h2>Coups de cœur</h2></div><div class="grid">${favs.map(b=>card(b,true)).join("")}</div></section>`+html;
   /* garde les couvertures déjà affichées pour éviter tout clignotement */
   const keep={}; for(const img of $("#grid").querySelectorAll(".cover img.ok")){ const k=img.dataset.k||img.dataset.id; if(k)(keep[k]=keep[k]||[]).push(img); }
-  if(VIEW==="fiches"&&html){ let seen=false; try{seen=localStorage.getItem("vue-astuce")==="1"}catch(e){} if(!seen) html=`<p class="hint" id="swipe-hint">Glisse une fiche vers la droite pour l'ouvrir.</p>`+html; }
+  if(VIEW==="fiches"&&html){ let seen=false; try{seen=localStorage.getItem("vue-astuce")==="1"}catch(e){} if(!seen) html=`<p class="hint" id="swipe-hint">Touche une fiche pour la sortir du tas.</p>`+html; }
   $("#grid").innerHTML=html;
+  if(VIEW==="fiches"){ let j=0; for(const sec of $("#grid").querySelectorAll(".shelf")){ sec.style.setProperty("--rot",((j++%3)-1)*.7+"deg"); const h=sec.querySelector(".shelf-head h2"); if(h&&h.textContent===openSec) sec.classList.add("open"); } }
   for(const img of $("#grid").querySelectorAll(".cover img")){ const k=img.dataset.k||img.dataset.id, o=k&&keep[k]&&keep[k].shift(); if(o) img.replaceWith(o); }
   watchCovers($("#grid"),false);
   let k=0; const calmNow=$("#grid").classList.contains("calm")||REDUCED;
@@ -578,13 +616,13 @@ $("#onlyRes").addEventListener("click",e=>{ onlyRes=!onlyRes; e.currentTarget.se
 $("#sort").addEventListener("change",()=>{ $("#grid").classList.remove("calm"); if(document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.startViewTransition(render); else render();try{localStorage.setItem("view",$("#sort").value)}catch(e){}});
 try{const s=localStorage.getItem("view");if(s)$("#sort").value=s}catch(e){}
 
-function openSheet(html){$("#sheet").innerHTML=html;watchCovers($("#sheet"),true);$("#veil").hidden=false;document.body.style.overflow="hidden";$("#sheet").scrollTop=0}
+function openSheet(html){const full=VIEW==="fiches";$("#veil").classList.toggle("full",full);$("#grid").classList.toggle("swept",full);$("#sheet").innerHTML=html;watchCovers($("#sheet"),true);$("#veil").hidden=false;document.body.style.overflow="hidden";$("#sheet").scrollTop=0}
 function closeSheet(){
   const v=$("#veil"); if(v.hidden||v.classList.contains("closing")) return;
   if(matchMedia("(prefers-reduced-motion: reduce)").matches){ hideSheet(); return; }
   v.classList.add("closing"); setTimeout(()=>{ v.classList.remove("closing"); hideSheet(); },190);
 }
-function hideSheet(){$("#veil").hidden=true;document.body.style.overflow="";openId=null;if(location.hash)history.replaceState(null,"",location.pathname)}
+function hideSheet(){$("#veil").hidden=true;$("#veil").classList.remove("full");$("#grid").classList.remove("swept");document.body.style.overflow="";openId=null;if(location.hash)history.replaceState(null,"",location.pathname)}
 $("#veil").addEventListener("click",e=>{if(e.target.id==="veil")closeSheet()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#veil").hidden)closeSheet()});
 
@@ -729,7 +767,17 @@ loadRes.then(()=>{
 });
 
 /* ===== Vue « fiches » : on glisse une fiche vers la droite pour la sortir du tiroir ===== */
-let swallow=false, drag=null;
+const G=$("#grid");
+let swallow=false, drag=null, openSec="";
+/* le tas de fiches : toucher une fiche de section la sort du tas */
+G.addEventListener("click",e=>{
+  if(VIEW!=="fiches") return; const h=e.target.closest(".shelf-head"); if(!h) return;
+  const sec=h.closest(".shelf"), name=h.querySelector("h2")?.textContent||"", was=sec.classList.contains("open");
+  for(const x of G.querySelectorAll(".shelf.open")) x.classList.remove("open");
+  openSec=was?"":name;
+  if(!was){ try{localStorage.setItem("vue-astuce","1")}catch(_){} const hh=$("#swipe-hint"); if(hh) hh.remove(); sec.classList.add("open"); if(navigator.vibrate) try{navigator.vibrate(8)}catch(_){}
+    setTimeout(()=>{ const y=sec.getBoundingClientRect().top+scrollY-24; scrollTo({top:y,behavior:REDUCED?"auto":"smooth"}); },60); }
+});
 function setView(v){
   VIEW=v; try{localStorage.setItem("vue",v)}catch(e){}
   for(const x of document.querySelectorAll(".views button")) x.setAttribute("aria-pressed",x.dataset.v===v);
@@ -738,26 +786,8 @@ function setView(v){
 document.querySelector(".views").addEventListener("click",e=>{const x=e.target.closest("button[data-v]"); if(x&&x.dataset.v!==VIEW) setView(x.dataset.v);});
 for(const x of document.querySelectorAll(".views button")) x.setAttribute("aria-pressed",x.dataset.v===VIEW);
 $("#grid").classList.toggle("fiches",VIEW==="fiches");
-const G=$("#grid");
-G.addEventListener("pointerdown",e=>{ if(VIEW!=="fiches"||e.button>0) return; const r=e.target.closest(".row"); if(!r) return; drag={r,x:e.clientX,y:e.clientY,dx:0,lock:null}; });
-G.addEventListener("pointermove",e=>{
-  if(!drag) return; const dx=e.clientX-drag.x, dy=e.clientY-drag.y;
-  if(!drag.lock){ if(Math.abs(dx)<8&&Math.abs(dy)<8) return; drag.lock=Math.abs(dx)>Math.abs(dy)?"x":"y"; if(drag.lock==="x"){ try{drag.r.setPointerCapture(e.pointerId)}catch(_){} drag.r.classList.add("dragging"); } }
-  if(drag.lock!=="x"){ drag=null; return; }
-  drag.dx=Math.max(0,dx); const d=drag.dx<120?drag.dx:120+(drag.dx-120)*.35;
-  drag.r.style.transform=`translateX(${d}px) rotate(${d/45}deg)`; drag.r.classList.toggle("ready",drag.dx>70);
-});
-const endDrag=()=>{
-  if(!drag) return; const {r,dx,lock}=drag; drag=null; if(lock!=="x") return;
-  swallow=true; setTimeout(()=>{swallow=false},350); r.classList.remove("dragging","ready");
-  if(dx>70){ r.classList.add("pulled"); if(navigator.vibrate) try{navigator.vibrate(14)}catch(_){}
-    try{localStorage.setItem("vue-astuce","1")}catch(_){} const h=$("#swipe-hint"); if(h) h.remove();
-    setTimeout(()=>{ showDetail(r.dataset.id); r.classList.remove("pulled"); r.style.transform=""; },190); }
-  else r.style.transform="";
-};
-G.addEventListener("pointerup",endDrag); G.addEventListener("pointercancel",endDrag);
 /* dans la fiche : glisser à gauche ou à droite passe à la fiche voisine */
-const order=()=>[...new Set([...G.querySelectorAll("[data-id]")].map(x=>x.dataset.id))];
+const order=()=>{const sc=VIEW==="fiches"&&G.querySelector(".shelf.open");return [...new Set([...(sc||G).querySelectorAll("[data-id]")].map(x=>x.dataset.id))]};
 function go(id,dir){
   const o=order(), i=o.indexOf(id), n=o[i+dir]; if(i<0||!n) return;
   showDetail(n); const d=$("#sheet .detail"); if(d&&!REDUCED){ d.classList.add(dir>0?"from-right":"from-left"); }
