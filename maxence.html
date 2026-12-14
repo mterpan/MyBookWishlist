@@ -413,6 +413,13 @@ details.home{background:rgba(255,255,255,.45)}
 .stamp-btn.is-static:hover{transform:rotate(-4deg)}
 .linkish{background:none;border:0;padding:0;color:var(--muted);text-decoration:underline;font-size:13px;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.stamp-btn{transition:none}}
+.acts-row{grid-column:1/-1;display:flex;justify-content:center;align-items:flex-start;gap:16px;flex-wrap:nowrap;margin:6px 0 4px;padding:0 4px}
+.acts-row:empty{display:none}
+.acts-row .acts{margin:0;flex-direction:column;align-items:center;gap:10px;flex:1 1 0;min-width:0}
+.acts-row .acts:only-child{max-width:100%}
+.acts-row .acts .msg{text-align:center}
+.acts-row .stamp-btn{text-align:center;max-width:100%}
+.acts-row .acts + .acts .stamp-btn,.acts-row .acts:has(+ .acts) .stamp-btn{font-size:14px;letter-spacing:.06em;padding:10px 10px 9px}
 </style>
 </head>
 <body>
@@ -660,8 +667,8 @@ function showDetail(id){
         ${b.isbn?`<span class="notice">ISBN ${esc(b.isbn)}</span>`:""}
         ${b.link?`<a href="${esc(b.link)}" target="_blank" rel="noopener">${b.link.includes("google")?"Voir sur Google Livres":"Voir la fiche éditeur"}</a>`:""}
       </div>
-      ${reserveBox(b)}${adminBox(b)}
     </div>
+    <div class="acts-row">${reserveBox(b)}${adminBox(b)}</div>
     <div class="syn"><p class="label">Résumé</p>${syn}</div>
   </div>`);
   $("#close").onclick=closeSheet;
@@ -745,11 +752,11 @@ loadRes.then(()=>{
 });
 function adminBox(b){
   if(!RESERVE_URL||!adminKey||!scriptOk) return "";
-  return `<div class="acts adm" id="abox"><button id="a-own" class="stamp-btn own">${b.owned?"Remettre dans ma liste":"J'ai ce livre"}</button><button class="linkish" id="a-quit" type="button">Quitter le mode gestion</button><div class="msg" id="a-msg" aria-live="polite"></div></div>`;
+  return `<div class="acts adm" id="abox"><button id="a-own" class="stamp-btn own">${b.owned?"Remettre dans ma liste":"J'ai ce livre"}</button><div class="msg" id="a-msg" aria-live="polite"></div></div>`;
 }
 function wireAdmin(b){
   const btn=$("#a-own"); if(!btn) return; const label0=btn.textContent;
-  $("#a-quit").onclick=()=>{adminKey="";try{localStorage.removeItem("maxence-admin")}catch(e){} setAdminFlag(); showDetail(b.id);};
+  const aq=$("#a-quit"); if(aq) aq.onclick=()=>{adminKey="";try{localStorage.removeItem("maxence-admin")}catch(e){} setAdminFlag(); showDetail(b.id);};
   btn.onclick=async()=>{
     const want=!b.owned; btn.disabled=true; btn.textContent=want?"Ajout…":"Retrait…";
     try{
