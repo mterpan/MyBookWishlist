@@ -345,14 +345,14 @@ function render(){
       else{
         if(want.length) body+=`<div class="grid">${want.map(b=>card(b,false)).join("")}</div>`;
         body+=resvHTML(resv,false);
-        if(have.length) body+=`<details class="home"${want.length||resv.length?"":" open"}><summary><span>Déjà dans la bibliothèque · ${have.length} livre${have.length>1?"s":""}<small>Pour éviter les doublons</small></span></summary><div class="grid">${have.map(b=>card(b,false)).join("")}</div></details>`;
+        if(have.length) body+=`<details class="home"${want.length||resv.length?"":" open"}><summary><span>Déjà dans la bibliothèque · ${have.length} livre${have.length>1?"s":""}</span></summary><div class="grid">${have.map(b=>card(b,false)).join("")}</div></details>`;
       }
       secs.push({r:rank({series:n}),h:`<section class="shelf"><div class="shelf-head"><h2>${esc(n)}</h2><span>${esc(authors)} · ${status}${checked}</span></div>${note}${body}</section>`});
     }
     if(singles.length){
       sortFlat(singles,"title");
       const sf=singles.filter(b=>!b.owned&&!isRes(b)), sr=singles.filter(isRes), sh=singles.filter(b=>b.owned);
-      const inner=all?`<div class="grid">${singles.map(b=>card(b,true)).join("")}</div>`:`${sf.length?`<div class="grid">${sf.map(b=>card(b,true)).join("")}</div>`:""}${resvHTML(sr,true)}${sh.length?`<details class="home"${sf.length||sr.length?"":" open"}><summary><span>Déjà dans la bibliothèque · ${sh.length} livre${sh.length>1?"s":""}<small>Pour éviter les doublons</small></span></summary><div class="grid">${sh.map(b=>card(b,true)).join("")}</div></details>`:""}`;
+      const inner=all?`<div class="grid">${singles.map(b=>card(b,true)).join("")}</div>`:`${sf.length?`<div class="grid">${sf.map(b=>card(b,true)).join("")}</div>`:""}${resvHTML(sr,true)}${sh.length?`<details class="home"${sf.length||sr.length?"":" open"}><summary><span>Déjà dans la bibliothèque · ${sh.length} livre${sh.length>1?"s":""}</span></summary><div class="grid">${sh.map(b=>card(b,true)).join("")}</div></details>`:""}`;
       html+=`<section class="shelf">${names.length?`<div class="shelf-head"><h2>Autres livres</h2><span>${[sf.length&&`${sf.length} à offrir`,sr.length&&`${sr.length} réservé${sr.length>1?"s":""}`,sh.length&&`${sh.length} déjà à la maison`].filter(Boolean).join(" · ")}</span></div>`:""}${inner}</section>`;
     }
     html+=secs.map(x=>x.h).join("");

@@ -305,7 +305,7 @@ function sortFlat(list,s){
 }
 function homeHTML(list,showSeries,open){
   if(!list.length) return "";
-  return `<details class="home"${open?" open":""}><summary><span>Déjà dans sa bibliothèque · ${list.length} livre${list.length>1?"s":""}<small>Pour éviter les doublons</small></span></summary><div class="grid">${list.map(b=>card(b,showSeries)).join("")}</div></details>`;
+  return `<details class="home"${open?" open":""}><summary><span>Déjà dans sa bibliothèque · ${list.length} livre${list.length>1?"s":""}</span></summary><div class="grid">${list.map(b=>card(b,showSeries)).join("")}</div></details>`;
 }
 function resvHTML(list,showSeries){
   if(!list.length) return "";
