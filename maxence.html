@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -360,6 +360,39 @@ h1{display:inline-block;background:var(--label);color:var(--label-ink);padding:1
 #grid.fiches .shelf.open .grid > *{animation:row-in .4s cubic-bezier(.2,.8,.25,1) both}
 #grid.fiches .shelf.open .grid > :nth-child(2){animation-delay:40ms}#grid.fiches .shelf.open .grid > :nth-child(3){animation-delay:80ms}#grid.fiches .shelf.open .grid > :nth-child(n+4){animation-delay:120ms}
 @media (prefers-reduced-motion:reduce){#grid.fiches .shelf,#grid.fiches .shelf.open .grid > *{animation:none}}
+
+/* ===== Palette commune aux deux listes : fond noir, fiches pastel ===== */
+:root,:root[data-theme]{
+  --wood:#101010;--wood-grain:linear-gradient(transparent,transparent);--on-wood:#F4F4F2;--on-wood-muted:#B9B9B4;--hole:#101010;
+  --surface:#FFFFFF;--sheet:#FFFFFF;--ink:#1F2A55;--muted:#56607F;--line:rgba(31,42,85,.18);--accent:#1F2A55;--accent-ink:#FFFFFF;--spine:#DCE4EE;
+  --stamp:#5A3CC8;--resv:#5A3CC8;--resv-line:rgba(31,42,85,.22);--fav:#E0483A;
+  --b0:#FBE7A0;--b1:#F8D2CB;--b2:#D2EAC8;--b3:#D4E2F7;--b4:#E5DAF4;--b5:#FADCB9;--b-other:#CBEAE6;--b-fav:#FF9E88;color-scheme:dark}
+html{color-scheme:dark}
+body{background:var(--wood)}
+h1{display:block;background:none;box-shadow:none;padding:0;margin:2px 0 0;color:var(--on-wood);white-space:nowrap;font-size:clamp(26px,8.6vw,50px);text-wrap:nowrap}
+.count,.back{color:var(--on-wood-muted)}
+input,select{background:#1D1D1D;color:var(--on-wood);border:1px solid #3A3A38}
+input::placeholder{color:#8E8E88}
+.shelf{background:var(--c,var(--b-other));background-image:none;box-shadow:0 1px 0 rgba(255,255,255,.08)}
+.shelf::before{background:var(--c,var(--b-other));color:rgba(31,42,85,.65)}
+.shelf.favs::before{background:var(--fav);color:#fff}
+.shelf-head{background:none;border-bottom:0}
+.shelf-head h2,.shelf-head .status{color:var(--ink)}
+.shelf-head .by-line,.checked{color:var(--muted)}
+.cote{border-top:4px solid var(--c,#ccc)}
+.shelf.favs .cote{border-top-color:var(--fav)}
+details.home{background:rgba(255,255,255,.45)}
+.hint{color:var(--on-wood-muted)}
+.sheet{border-top:8px solid var(--b0)}
+.sheet-top{border-bottom:0}
+.admin-flag{color:var(--on-wood);border-color:var(--on-wood-muted)}
+.res-filter{border-color:#B9A8FF;color:#B9A8FF}
+.res-filter[aria-pressed="true"]{background:#B9A8FF;color:#101010}
+.updated,.updated a{color:var(--on-wood-muted)!important}
+.loader{color:var(--on-wood-muted)}
+.shelf.favs .shelf-head h2::after{content:none}
+.rbtn{color:var(--ink)}
+.flag{color:var(--stamp)}
 </style>
 </head>
 <body>
@@ -538,21 +571,21 @@ function render(){
       const authors=[...new Set(g.map(b=>(b.authors||"").split(",").length>2?"Luc Ferry et al.":b.authors))].join(", ");
       const gw=g.filter(b=>!b.owned&&!isRes(b)), gr=g.filter(isRes), gh=g.filter(b=>b.owned);
       const gp=sentence([gw.length&&`${gw.length} livre${gw.length>1?"s":""}`,gr.length&&`${gr.length} déjà réservé${gr.length>1?"s":""}`,gh.length&&`${gh.length} déjà dans sa bibliothèque`]);
-      secs.push({r:rank({series:n}),h:`<section class="shelf" data-cote="${esc(seriesCode(n))}"><div class="shelf-head"><h2>${esc(n)}</h2><p class="by-line">${esc(authors)}</p><p class="status">${gp}</p></div>${gw.length?`<div class="grid">${gw.map(b=>card(b,false)).join("")}</div>`:""}${resvHTML(gr,false)}${homeHTML(gh,false,!gw.length&&!gr.length)}</section>`});
+      secs.push({r:rank({series:n}),h:`<section class="shelf" style="--c:var(--b${names.indexOf(n)%6})" data-cote="${esc(seriesCode(n))}"><div class="shelf-head"><h2>${esc(n)}</h2><p class="by-line">${esc(authors)}</p><p class="status">${gp}</p></div>${gw.length?`<div class="grid">${gw.map(b=>card(b,false)).join("")}</div>`:""}${resvHTML(gr,false)}${homeHTML(gh,false,!gw.length&&!gr.length)}</section>`});
     }
     if(singles.length){
       sortFlat(singles,"title");
       const sw=singles.filter(b=>!b.owned&&!isRes(b)), sr=singles.filter(isRes), sh=singles.filter(b=>b.owned);
       const sp=sentence([sw.length&&`${sw.length} livre${sw.length>1?"s":""}`,sr.length&&`${sr.length} déjà réservé${sr.length>1?"s":""}`,sh.length&&`${sh.length} déjà dans sa bibliothèque`]);
-      html+=`<section class="shelf" data-cote="DIV">${names.length?`<div class="shelf-head"><h2>Livres hors saga</h2><p class="status">${sp}</p></div>`:""}${sw.length?`<div class="grid">${sw.map(b=>card(b,true)).join("")}</div>`:""}${resvHTML(sr,true)}${homeHTML(sh,true,!sw.length&&!sr.length)}</section>`;
+      html+=`<section class="shelf" style="--c:var(--b-other)" data-cote="DIV">${names.length?`<div class="shelf-head"><h2>Livres hors saga</h2><p class="status">${sp}</p></div>`:""}${sw.length?`<div class="grid">${sw.map(b=>card(b,true)).join("")}</div>`:""}${resvHTML(sr,true)}${homeHTML(sh,true,!sw.length&&!sr.length)}</section>`;
     }
     html+=secs.map(x=>x.h).join("");
   } else {
-    html=`<section class="shelf" data-cote="TOUS"><div class="grid">${sortFlat(list,s).map(b=>card(b,true)).join("")}</div></section>`;
+    html=`<section class="shelf" style="--c:var(--b-other)" data-cote="TOUS"><div class="grid">${sortFlat(list,s).map(b=>card(b,true)).join("")}</div></section>`;
   }
   if(io) io.disconnect();
   const favs=list.filter(b=>rank(b)<999&&!isRes(b)&&!b.owned).sort((a,b)=>rank(a)-rank(b)||(a.seriesNumber||99)-(b.seriesNumber||99)||coll.compare(a.title,b.title));
-  if(favs.length) html=`<section class="shelf favs" data-cote="★"><div class="shelf-head"><h2>Coups de cœur</h2></div><div class="grid">${favs.map(b=>card(b,true)).join("")}</div></section>`+html;
+  if(favs.length) html=`<section class="shelf favs" style="--c:var(--b-fav)" data-cote="★"><div class="shelf-head"><h2>Coups de cœur</h2></div><div class="grid">${favs.map(b=>card(b,true)).join("")}</div></section>`+html;
   const keep={}; for(const img of $("#grid").querySelectorAll(".cover img.ok")){ const k=img.dataset.k||img.dataset.id; if(k)(keep[k]=keep[k]||[]).push(img); }
   if(VIEW==="fiches"&&html){ let seen=false; try{seen=localStorage.getItem("vue-astuce")==="1"}catch(e){} if(!seen) html=`<p class="hint" id="swipe-hint">Touche une fiche pour la sortir du tas.</p>`+html; }
   $("#grid").innerHTML=html;
