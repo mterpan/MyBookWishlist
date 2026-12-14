@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -297,7 +297,7 @@ h1{display:inline-block;background:var(--label);color:var(--label-ink);padding:1
 .sheet-top{justify-content:space-between;align-items:center}
 @media (prefers-reduced-motion:reduce){.shelf.later{opacity:1;transform:none}}
 :root{--wood:#FFFFFF;--wood-grain:linear-gradient(transparent,transparent);
-  --on-wood:#1F2A55;--on-wood-muted:#56607F;--label:#FBE7A0;--label-ink:#1F2A55;--brass:#D6B054;--brass-d:#8C6A22;--hole:#FFFFFF;--b-other:#F1F3F8;--b-fav:#FFFFFF}
+  --on-wood:#1F2A55;--on-wood-muted:#56607F;--label:#FBE7A0;--label-ink:#1F2A55;--brass:#D6B054;--brass-d:#8C6A22;--hole:#FFFFFF;--b-other:#CBEAE6;--b-fav:#FFFFFF}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--wood:#121624;--on-wood:#EEF0F8;--on-wood-muted:#A7AEC8;--label:#3A3319;--label-ink:#F6EDC8;--brass:#B08C3C;--brass-d:#6F531A;--hole:#121624;--b-other:#1C2133;--b-fav:#1C2133}}
 :root[data-theme="dark"]{--wood:#121624;--on-wood:#EEF0F8;--on-wood-muted:#A7AEC8;--label:#3A3319;--label-ink:#F6EDC8;--brass:#B08C3C;--brass-d:#6F531A;--hole:#121624;--b-other:#1C2133;--b-fav:#1C2133}
 .shelf{box-shadow:0 1px 3px rgba(31,42,85,.18),0 0 0 1px rgba(31,42,85,.06)}
@@ -320,8 +320,8 @@ h1{display:inline-block;background:var(--label);color:var(--label-ink);padding:1
 .views{display:inline-flex;border-radius:8px;overflow:hidden;box-shadow:0 0 0 1.5px var(--on-wood-muted)}
 .views button{border:0;border-radius:0;background:transparent;color:var(--on-wood);font-weight:600;font-size:14px;padding:10px 14px}
 .views button[aria-pressed="true"]{background:var(--label);color:var(--label-ink)}
-#grid.fiches .grid{display:flex;flex-direction:column;gap:0}
-#grid.fiches details.home .grid{padding:4px 10px 12px}
+
+
 .row{display:flex;flex-direction:row;align-items:center;gap:12px;width:100%;text-align:left;color:var(--ink);background:var(--surface);border:0;border-radius:3px;padding:13px 30px 12px 12px;margin-top:-2px;
   box-shadow:0 -1px 0 rgba(0,0,0,.14),0 1px 1px rgba(0,0,0,.08);position:relative;touch-action:pan-y;cursor:grab;transition:transform .3s cubic-bezier(.3,1.4,.5,1),box-shadow .2s;user-select:none;-webkit-user-select:none}
 .row:first-child{margin-top:0}
@@ -380,6 +380,14 @@ h1{display:inline-block;background:var(--label);color:var(--label-ink);padding:1
 @keyframes lift{to{opacity:0;transform:translate(60px,-40px) rotate(6deg) scale(1.04)}}
 .veil.full .detail{grid-template-columns:minmax(120px,38%) minmax(0,1fr)}
 @media (prefers-reduced-motion:reduce){#grid.fiches .shelf,#grid.fiches .shelf.open .row,.veil.full .sheet,.veil.full.closing .sheet{animation:none;transition:none}}
+
+/* le tas de fiches tombe sur la table à l'arrivée ; les couvertures apparaissent quand on sort une fiche */
+#grid.fiches .shelf{animation:drop .5s cubic-bezier(.2,.8,.3,1.1) both;animation-delay:calc(var(--s,0) * 55ms)}
+@keyframes drop{from{opacity:0;transform:translateY(-36px) rotate(calc(var(--rot,0deg) * 5))}}
+#grid.fiches.calm .shelf{animation:none}
+#grid.fiches .shelf.open .grid > *{animation:row-in .4s cubic-bezier(.2,.8,.25,1) both}
+#grid.fiches .shelf.open .grid > :nth-child(2){animation-delay:40ms}#grid.fiches .shelf.open .grid > :nth-child(3){animation-delay:80ms}#grid.fiches .shelf.open .grid > :nth-child(n+4){animation-delay:120ms}
+@media (prefers-reduced-motion:reduce){#grid.fiches .shelf,#grid.fiches .shelf.open .grid > *{animation:none}}
 </style>
 </head>
 <body>
@@ -400,10 +408,6 @@ h1{display:inline-block;background:var(--label);color:var(--label-ink);padding:1
       <option value="author">Auteur (A–Z)</option>
       <option value="year">Parution récente</option>
     </select>
-    <div class="views" role="group" aria-label="Présentation">
-      <button type="button" data-v="covers" aria-pressed="true">Couvertures</button>
-      <button type="button" data-v="fiches" aria-pressed="false">Fiches</button>
-    </div>
     <button type="button" id="onlyRes" class="res-filter" aria-pressed="false" hidden>Réservés</button>
   </div>
   <main class="shelves" id="grid" aria-live="polite"><div class="loader" role="status"><i></i>Chargement de la liste…</div></main>
@@ -504,8 +508,8 @@ function startImg(img){ if(img.dataset.src&&!img.getAttribute("src")){ img.src=i
 function watchCovers(root,now){ for(const img of root.querySelectorAll("img[data-src]:not([src])")){ if(now||!io) startImg(img); else io.observe(img); } }
 const coll=new Intl.Collator("fr",{numeric:true});
 const tomeLabel=b=>b.series?(b.seriesNumber?`Tome ${b.seriesNumber}`:"Saga"):"";
-let VIEW="covers"; try{ if(localStorage.getItem("vue")==="fiches") VIEW="fiches"; }catch(e){}
-function card(b,showSeries){ return VIEW==="fiches"?rowCard(b,showSeries):coverCard(b,showSeries); }
+const VIEW="fiches"; /* le tas de fiches est la seule présentation */
+function card(b,showSeries){ return coverCard(b,showSeries); }
 function rowCard(b,showSeries){
   const ser=b.series&&b.seriesNumber?(showSeries?b.series+", ":"")+"n° "+b.seriesNumber:(showSeries&&b.series?b.series:"");
   const flag=isRes(b)?`<span class="r-stamp">Réservé</span>`:b.owned?`<span class="r-own">À la maison</span>`:"";
@@ -599,11 +603,11 @@ function render(){
   const keep={}; for(const img of $("#grid").querySelectorAll(".cover img.ok")){ const k=img.dataset.k||img.dataset.id; if(k)(keep[k]=keep[k]||[]).push(img); }
   if(VIEW==="fiches"&&html){ let seen=false; try{seen=localStorage.getItem("vue-astuce")==="1"}catch(e){} if(!seen) html=`<p class="hint" id="swipe-hint">Touche une fiche pour la sortir du tas.</p>`+html; }
   $("#grid").innerHTML=html;
-  if(VIEW==="fiches"){ let j=0; for(const sec of $("#grid").querySelectorAll(".shelf")){ sec.style.setProperty("--rot",((j++%3)-1)*.7+"deg"); const h=sec.querySelector(".shelf-head h2"); if(h&&h.textContent===openSec) sec.classList.add("open"); } }
+  if(VIEW==="fiches"){ let j=0; for(const sec of $("#grid").querySelectorAll(".shelf")){ sec.style.setProperty("--rot",((j++%3)-1)*.7+"deg"); const h=sec.querySelector(".shelf-head h2"); if(h&&h.textContent===openSec) sec.classList.add("open"); } const all=$("#grid").querySelectorAll(".shelf"); if(all.length===1) all[0].classList.add("open"); }
   for(const img of $("#grid").querySelectorAll(".cover img")){ const k=img.dataset.k||img.dataset.id, o=k&&keep[k]&&keep[k].shift(); if(o) img.replaceWith(o); }
   watchCovers($("#grid"),false);
   let k=0; const calmNow=$("#grid").classList.contains("calm")||REDUCED;
-  for(const el of $("#grid").querySelectorAll(".shelf")){ const i=k++; el.style.setProperty("--s",Math.min(i,3)); if(!calmNow&&i>2&&revealIO){ el.classList.add("later"); revealIO.observe(el); } }
+  for(const el of $("#grid").querySelectorAll(".shelf")){ const i=k++; el.style.setProperty("--s",Math.min(i,10)); }
   const n=books.length, nw=books.filter(b=>!b.owned&&!isRes(b)).length, nr=books.filter(isRes).length;
   $("#count").textContent=n?(q?`${free.length} livre${free.length>1?"s":""} sur ${nw} correspondent`:`${nw+nr} livres${nr?`, dont ${nr} déjà réservé${nr>1?"s":""}.`:""}`):"";
   const e=$("#empty"); e.hidden=!!html; if(!html) e.textContent=n?(q?"Aucun livre ne correspond à cette recherche.":"La liste est vide pour l'instant."):EMPTY_MSG;
@@ -778,13 +782,6 @@ G.addEventListener("click",e=>{
   if(!was){ try{localStorage.setItem("vue-astuce","1")}catch(_){} const hh=$("#swipe-hint"); if(hh) hh.remove(); sec.classList.add("open"); if(navigator.vibrate) try{navigator.vibrate(8)}catch(_){}
     setTimeout(()=>{ const y=sec.getBoundingClientRect().top+scrollY-24; scrollTo({top:y,behavior:REDUCED?"auto":"smooth"}); },60); }
 });
-function setView(v){
-  VIEW=v; try{localStorage.setItem("vue",v)}catch(e){}
-  for(const x of document.querySelectorAll(".views button")) x.setAttribute("aria-pressed",x.dataset.v===v);
-  $("#grid").classList.toggle("fiches",v==="fiches"); $("#grid").classList.remove("calm"); render();
-}
-document.querySelector(".views").addEventListener("click",e=>{const x=e.target.closest("button[data-v]"); if(x&&x.dataset.v!==VIEW) setView(x.dataset.v);});
-for(const x of document.querySelectorAll(".views button")) x.setAttribute("aria-pressed",x.dataset.v===VIEW);
 $("#grid").classList.toggle("fiches",VIEW==="fiches");
 /* dans la fiche : glisser à gauche ou à droite passe à la fiche voisine */
 const order=()=>{const sc=VIEW==="fiches"&&G.querySelector(".shelf.open");return [...new Set([...(sc||G).querySelectorAll("[data-id]")].map(x=>x.dataset.id))]};
