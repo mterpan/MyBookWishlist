@@ -6,7 +6,7 @@
 <title>La liste de Maxence</title>
 <meta name="description" content="Les livres qui feraient plaisir à Maxence.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Figtree:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Figtree:wght@400;500;600&family=Special+Elite&display=swap">
 <style>
 /* Layout: a bookshop shelf — cover grid on a cool paper ground, detail opens as a sheet */
 :root{
@@ -257,6 +257,36 @@ button,button.primary{border-radius:3px}
 .rpop .stamp{font-size:10px;letter-spacing:.03em;border-width:2px;padding:4px 1px 3px;left:4%;right:4%}
 @keyframes jolt{0%,100%{transform:none}35%{transform:translateY(3px) scale(.985)}}
 @media (prefers-reduced-motion:reduce){.shelf,.stamp.thump,.rpop .cover.thumped{animation:none!important}}
+
+/* ===== Bibliothèque plus présente : tiroir en bois, étiquettes, cotes, trous de tringle ===== */
+body{background:var(--wood-grain),var(--wood);background-attachment:fixed}
+.back{color:var(--on-wood-muted)}
+.count{color:var(--on-wood);font-variant-numeric:tabular-nums}
+.updated,.updated a{color:var(--on-wood)!important}
+h1{display:inline-block;background:var(--label);color:var(--label-ink);padding:10px 18px 9px;margin:4px 0 4px 5px;border-radius:2px;
+  box-shadow:0 0 0 5px var(--brass),0 0 0 6px var(--brass-d),0 4px 8px 5px rgba(40,25,10,.35),inset 0 1px 3px rgba(0,0,0,.2)}
+.shelf{padding-bottom:40px}
+.shelf::before{content:attr(data-cote);font:13px/22px "Special Elite","Courier New",monospace;color:var(--muted);padding-left:12px;top:-20px;height:22px;letter-spacing:.06em}
+.shelf::after{content:"";position:absolute;left:50%;bottom:12px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--hole);box-shadow:inset 0 2px 4px rgba(0,0,0,.55),0 1px 0 rgba(255,255,255,.4)}
+.cote{position:absolute;z-index:3;left:5%;bottom:4%;background:#FFFFFF;color:#222;font:10px/1 "Special Elite","Courier New",monospace;padding:4px 4px 3px;border-radius:2px;box-shadow:0 1px 2px rgba(0,0,0,.35);letter-spacing:.02em;white-space:nowrap}
+.stamp{bottom:auto;top:40%}
+.book:active .cover{transform:scale(.95) rotate(-1.5deg);transition-duration:.08s}
+.shelf.later{animation:none;opacity:0;transform:translateY(46px) rotate(-1.6deg)}
+.shelf.later.in{animation:fiche-in .6s cubic-bezier(.2,.8,.25,1) both;opacity:1;transform:none}
+.cote-big{font:14px/1 "Special Elite","Courier New",monospace;color:var(--muted);margin-right:auto;letter-spacing:.04em}
+.sheet-top{justify-content:space-between;align-items:center}
+@media (prefers-reduced-motion:reduce){.shelf.later{opacity:1;transform:none}}
+:root{--wood:#5B3E28;--wood-grain:repeating-linear-gradient(91deg,rgba(0,0,0,.09) 0 2px,transparent 2px 10px),repeating-linear-gradient(89deg,rgba(255,255,255,.05) 0 1px,transparent 1px 19px);
+  --on-wood:#F5EDE2;--on-wood-muted:#D6C5B0;--label:#FFFFFF;--label-ink:#1E2225;--brass:#C9A24A;--brass-d:#8C6A22;--hole:#3A2717}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--wood:#2C1F15;--label:#1D2022;--label-ink:#ECEDEA;--brass:#A9873A;--brass-d:#6F531A;--hole:#120C07}}
+:root[data-theme="dark"]{--wood:#2C1F15;--label:#1D2022;--label-ink:#ECEDEA;--brass:#A9873A;--brass-d:#6F531A;--hole:#120C07}
+.shelf{background-image:repeating-linear-gradient(180deg,transparent 0 27px,rgba(64,104,176,.10) 27px 28px)}
+.shelf-head{background:var(--card);margin:-4px -4px 0;padding:4px 4px 12px}
+.sheet-top{border-bottom:1.5px solid var(--rule);padding-bottom:10px;margin-bottom:16px}
+.due{display:inline-block;margin:0 0 14px;padding:5px 8px 4px;border:2px solid var(--stamp);color:var(--stamp);font:13px/1 "Special Elite","Courier New",monospace;text-transform:uppercase;letter-spacing:.06em;transform:rotate(-2deg);animation:due .4s cubic-bezier(.3,1.4,.5,1) .25s both}
+@keyframes due{0%{opacity:0;transform:rotate(-2deg) scale(1.8)}60%{opacity:1;transform:rotate(-2deg) scale(.96)}100%{opacity:1;transform:rotate(-2deg) scale(1)}}
+.tools select,.tools input{border-color:transparent}
+@media (prefers-reduced-motion:reduce){.due{animation:none}}
 </style>
 </head>
 <body>
@@ -374,7 +404,7 @@ const tomeLabel=b=>b.series?(b.seriesNumber?`Tome ${b.seriesNumber}`:"Saga"):"";
 function card(b,showSeries){
   const t=b.series&&b.seriesNumber?`<span class="tome">${showSeries?esc(b.series)+", ":""}tome ${b.seriesNumber}</span>`:(showSeries&&b.series?`<span class="tome">${esc(b.series)}</span>`:"");
   const stamp=isRes(b)?`<span class="stamp" aria-hidden="true">Réservé</span>`:"";
-  const html=`<button class="book${b.owned?" owned":isRes(b)?" res":""}" data-id="${esc(b.id)}"${isRes(b)?` aria-label="${esc(b.title)}, réservé"`:""}><div class="cover">${coverHTML(b)}${stamp}</div><div class="meta">${t}<b>${esc(b.title)}</b><span>${esc(b.authors)}</span></div></button>`;
+  const html=`<button class="book${b.owned?" owned":isRes(b)?" res":""}" data-id="${esc(b.id)}"${isRes(b)?` aria-label="${esc(b.title)}, réservé"`:""}><div class="cover">${coverHTML(b)}<span class="cote" aria-hidden="true">${cote(b)}</span>${stamp}</div><div class="meta">${t}<b>${esc(b.title)}</b><span>${esc(b.authors)}</span></div></button>`;
   if(!RES_ON||b.owned||isRes(b)) return html;
   return `<div class="item">${html}<button class="rbtn" data-r="${esc(b.id)}"${resReady?"":" disabled"} aria-label="Réserver ${esc(b.title)}">Réserver</button></div>`;
 }
@@ -393,6 +423,22 @@ function homeHTML(list,showSeries,open){
   return `<details class="home"${open?" open":""}><summary>Déjà dans sa bibliothèque <span>(${list.length})</span></summary><div class="grid">${list.map(b=>card(b,showSeries)).join("")}</div></details>`;
 }
 const sentence=parts=>{const p=parts.filter(Boolean);if(!p.length)return"";const t=p.length>1?p.slice(0,-1).join(", ")+" et "+p[p.length-1]:p[0];return t.charAt(0).toUpperCase()+t.slice(1)+"."};
+const PREFIX="R";
+const code3=t=>(t||"").normalize("NFD").replace(/[^A-Za-z]/g,"").slice(0,3).toUpperCase();
+const cote=b=>{const a=(b.authors||"").split(",")[0].trim().split(/\s+/).pop();return PREFIX+" "+code3(a)};
+const seriesCode=n=>code3((n||"").replace(/^(les|la|le|l'|des|the)\s*/i,""));
+const REDUCED=matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* les fiches plus bas sortent du tiroir quand on les atteint */
+const revealIO=("IntersectionObserver" in window)?new IntersectionObserver(es=>{for(const e of es) if(e.isIntersecting){e.target.classList.add("in");revealIO.unobserve(e.target)}},{rootMargin:"0px 0px -8% 0px"}):null;
+/* le compteur défile comme un tampon dateur */
+let rolled=false;
+function rollCount(){
+  if(rolled||REDUCED) return; rolled=true;
+  const el=$("#count"), txt=el.textContent, m=txt.match(/\d+/); if(!m) return;
+  const end=+m[0], t0=performance.now(), dur=Math.min(900,300+end*8);
+  const step=t=>{const p=Math.min(1,(t-t0)/dur), v=Math.round(end*(1-Math.pow(1-p,3))); el.textContent=txt.replace(m[0],v); if(p<1) requestAnimationFrame(step); else el.textContent=txt;};
+  requestAnimationFrame(step);
+}
 function resvHTML(list,showSeries){
   if(!list.length) return "";
   return `<div class="resv"><p class="resv-head">Déjà réservé${list.length>1?"s":""} par quelqu'un <span>(${list.length})</span></p><div class="grid">${list.map(b=>card(b,showSeries)).join("")}</div></div>`;
@@ -412,26 +458,27 @@ function render(){
       const authors=[...new Set(g.map(b=>(b.authors||"").split(",").length>2?"Luc Ferry et al.":b.authors))].join(", ");
       const gw=g.filter(b=>!b.owned&&!isRes(b)), gr=g.filter(isRes), gh=g.filter(b=>b.owned);
       const gp=sentence([gw.length&&`${gw.length} livre${gw.length>1?"s":""} à offrir`,gr.length&&`${gr.length} déjà réservé${gr.length>1?"s":""}`,gh.length&&`${gh.length} déjà dans sa bibliothèque`]);
-      secs.push({r:rank({series:n}),h:`<section class="shelf"><div class="shelf-head"><h2>${esc(n)}</h2><p class="by-line">${esc(authors)}</p><p class="status">${gp}</p></div>${gw.length?`<div class="grid">${gw.map(b=>card(b,false)).join("")}</div>`:""}${resvHTML(gr,false)}${homeHTML(gh,false,!gw.length&&!gr.length)}</section>`});
+      secs.push({r:rank({series:n}),h:`<section class="shelf" data-cote="${esc(seriesCode(n))}"><div class="shelf-head"><h2>${esc(n)}</h2><p class="by-line">${esc(authors)}</p><p class="status">${gp}</p></div>${gw.length?`<div class="grid">${gw.map(b=>card(b,false)).join("")}</div>`:""}${resvHTML(gr,false)}${homeHTML(gh,false,!gw.length&&!gr.length)}</section>`});
     }
     if(singles.length){
       sortFlat(singles,"title");
       const sw=singles.filter(b=>!b.owned&&!isRes(b)), sr=singles.filter(isRes), sh=singles.filter(b=>b.owned);
       const sp=sentence([sw.length&&`${sw.length} livre${sw.length>1?"s":""} à offrir`,sr.length&&`${sr.length} déjà réservé${sr.length>1?"s":""}`,sh.length&&`${sh.length} déjà dans sa bibliothèque`]);
-      html+=`<section class="shelf">${names.length?`<div class="shelf-head"><h2>Livres hors saga</h2><p class="status">${sp}</p></div>`:""}${sw.length?`<div class="grid">${sw.map(b=>card(b,true)).join("")}</div>`:""}${resvHTML(sr,true)}${homeHTML(sh,true,!sw.length&&!sr.length)}</section>`;
+      html+=`<section class="shelf" data-cote="DIV">${names.length?`<div class="shelf-head"><h2>Livres hors saga</h2><p class="status">${sp}</p></div>`:""}${sw.length?`<div class="grid">${sw.map(b=>card(b,true)).join("")}</div>`:""}${resvHTML(sr,true)}${homeHTML(sh,true,!sw.length&&!sr.length)}</section>`;
     }
     html+=secs.map(x=>x.h).join("");
   } else {
-    html=`<section class="shelf"><div class="grid">${sortFlat(list,s).map(b=>card(b,true)).join("")}</div></section>`;
+    html=`<section class="shelf" data-cote="TOUS"><div class="grid">${sortFlat(list,s).map(b=>card(b,true)).join("")}</div></section>`;
   }
   if(io) io.disconnect();
   const favs=list.filter(b=>rank(b)<999&&!isRes(b)&&!b.owned).sort((a,b)=>rank(a)-rank(b)||(a.seriesNumber||99)-(b.seriesNumber||99)||coll.compare(a.title,b.title));
-  if(favs.length) html=`<section class="shelf favs"><div class="shelf-head"><h2>Coups de cœur</h2></div><div class="grid">${favs.map(b=>card(b,true)).join("")}</div></section>`+html;
+  if(favs.length) html=`<section class="shelf favs" data-cote="★"><div class="shelf-head"><h2>Coups de cœur</h2></div><div class="grid">${favs.map(b=>card(b,true)).join("")}</div></section>`+html;
   const keep={}; for(const img of $("#grid").querySelectorAll(".cover img.ok")){ const k=img.dataset.k||img.dataset.id; if(k)(keep[k]=keep[k]||[]).push(img); }
   $("#grid").innerHTML=html;
   for(const img of $("#grid").querySelectorAll(".cover img")){ const k=img.dataset.k||img.dataset.id, o=k&&keep[k]&&keep[k].shift(); if(o) img.replaceWith(o); }
   watchCovers($("#grid"),false);
-  let k=0; for(const el of $("#grid").querySelectorAll(".shelf")){ el.style.setProperty("--s",Math.min(k++,6)); }
+  let k=0; const calmNow=$("#grid").classList.contains("calm")||REDUCED;
+  for(const el of $("#grid").querySelectorAll(".shelf")){ const i=k++; el.style.setProperty("--s",Math.min(i,3)); if(!calmNow&&i>2&&revealIO){ el.classList.add("later"); revealIO.observe(el); } }
   const n=books.length;
   const nr=books.filter(isRes).length, nw=books.filter(b=>!b.owned).length;
   $("#count").textContent=(q||f!=="all")?`${list.length} sur ${n} livres`:`${nw} livres à offrir${nr?`, dont ${nr} déjà réservé${nr>1?"s":""}`:""}.`;
@@ -460,7 +507,7 @@ function showDetail(id){
   history.replaceState(null,"","#"+id);
   const facts=[b.year&&`Parution ${b.year}`,b.pages&&`${b.pages} pages`,b.publisher].filter(Boolean);
   const syn=b.synopsis?b.synopsis.split(/\n+/).map(p=>`<p>${esc(p)}</p>`).join(""):`<p class="none">Pas de résumé pour ce livre.</p>`;
-  openSheet(`<div class="sheet-top"><button id="close" class="close">Fermer</button></div>
+  openSheet(`<div class="sheet-top"><span class="cote-big">${cote(b)}${b.series&&b.seriesNumber?" "+b.seriesNumber:""}</span><button id="close" class="close">Fermer</button></div>
   <div class="detail">
     <div class="cover">${coverHTML(b)}</div>
     <div>
@@ -509,9 +556,9 @@ function showReserve(id){
     try{
       const d=await callReserve({action:"reserve",id:b.id,title:b.title,name:($("#r-name").value||"").trim()});
       if(!d.ok&&d.error!=="already") throw 0;
-      if(d.ok){mine[b.id]=1;saveMine();const cv=document.querySelector(".rpop .cover");if(cv){cv.insertAdjacentHTML("beforeend",'<span class="stamp thump" aria-hidden="true">Réservé</span>');cv.classList.add("thumped");}}
+      if(d.ok){mine[b.id]=1;saveMine();const cv=document.querySelector(".rpop .cover");if(cv){cv.insertAdjacentHTML("beforeend",'<span class="stamp thump" aria-hidden="true">Réservé</span>');cv.classList.add("thumped");if(navigator.vibrate)try{navigator.vibrate(18)}catch(_){}}}
       render();
-      $("#rform").outerHTML=`<p class="done-msg">${d.ok?"C'est réservé, merci !":"Quelqu'un vient juste de le réserver."}</p><div class="r-row"><button class="primary" id="r-ok" type="button">OK</button></div>`;
+      $("#rform").outerHTML=`<p class="done-msg">${d.ok?"C'est réservé, merci !":"Quelqu'un vient juste de le réserver."}</p>${d.ok?`<p class="due">Réservé le ${new Date().toLocaleDateString("fr-FR",{day:"numeric",month:"short",year:"numeric"})}</p>`:""}<div class="r-row"><button class="primary" id="r-ok" type="button">OK</button></div>`;
       $("#r-ok").onclick=closeSheet;
     }catch(e){go.disabled=false;go.textContent="Confirmer la réservation";msg.style.color="var(--danger)";msg.textContent="La réservation n'a pas pu être enregistrée. Réessayez dans un instant.";}
   };
@@ -593,7 +640,7 @@ function setAdminFlag(){
 Promise.all([fetch(DATA,{cache:"no-cache"}).then(r=>r.json()),fetch("covers/index.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({})),fetch("featured.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([d,m,fe])=>{
   featured=(fe&&fe.items)||[];
   local={}; for(const k in (m||{})) local[k]=m[k];
-  books=d; seriesCount={}; for(const b of books) if(b.series) seriesCount[b.series]=(seriesCount[b.series]||0)+1; applyOwned(); if(resState) takeState(resState); listReady=true; render();
+  books=d; seriesCount={}; for(const b of books) if(b.series) seriesCount[b.series]=(seriesCount[b.series]||0)+1; applyOwned(); if(resState) takeState(resState); listReady=true; render(); rollCount();
   const h=location.hash.slice(1); if(h) showDetail(h);
 }).catch(()=>{$("#count").textContent="";const e=$("#empty");e.hidden=false;e.textContent="La liste n'a pas pu être chargée. Rechargez la page."});
 </script>
