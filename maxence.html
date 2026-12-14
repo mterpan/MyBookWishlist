@@ -309,7 +309,7 @@ function homeHTML(list,showSeries,open){
 }
 function resvHTML(list,showSeries){
   if(!list.length) return "";
-  return `<div class="resv"><div class="resv-head"><span>Réservé · ${list.length} livre${list.length>1?"s":""}<small>Quelqu'un a déjà prévu de les offrir</small></span></div><div class="grid">${list.map(b=>card(b,showSeries)).join("")}</div></div>`;
+  return `<div class="resv"><div class="resv-head"><span>Réservé · ${list.length} livre${list.length>1?"s":""}</span></div><div class="grid">${list.map(b=>card(b,showSeries)).join("")}</div></div>`;
 }
 function render(){
   const q=fold($("#q").value.trim()), s=$("#sort").value, f=$("#filter").value;

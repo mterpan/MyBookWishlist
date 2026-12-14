@@ -316,7 +316,7 @@ const fmtDate=d=>{try{return new Date(d+"T12:00:00").toLocaleDateString("fr-FR",
 const bySeriesOrder=(a,b)=>(a.seriesNumber||999)-(b.seriesNumber||999)||(a.year||"").localeCompare(b.year||"")||coll.compare(a.title,b.title);
 function resvHTML(list,showSeries){
   if(!list.length) return "";
-  return `<div class="resv"><div class="resv-head"><span>Réservé · ${list.length} livre${list.length>1?"s":""}<small>Quelqu'un a déjà prévu de les offrir</small></span></div><div class="grid">${list.map(b=>card(b,showSeries)).join("")}</div></div>`;
+  return `<div class="resv"><div class="resv-head"><span>Réservé · ${list.length} livre${list.length>1?"s":""}</span></div><div class="grid">${list.map(b=>card(b,showSeries)).join("")}</div></div>`;
 }
 function render(){
   const q=fold($("#q").value.trim()), s=$("#sort").value, all=false;
