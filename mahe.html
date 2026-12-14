@@ -425,6 +425,20 @@ details.home{background:rgba(255,255,255,.45)}
 .sheet .reserve-box,.sheet .admin-box{background:rgba(255,255,255,.6)}
 .sheet input,.sheet textarea{background:#FFFFFF;color:var(--ink);border:1.5px solid var(--line)}
 .sheet input::placeholder{color:var(--muted)}
+
+/* boutons-tampons dans la fiche du livre */
+.sheet-top{justify-content:flex-end}
+.acts{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-top:18px}
+.acts .msg{flex-basis:100%;font-size:13px;color:var(--muted)}
+.stamp-btn{display:inline-block;background:rgba(255,255,255,.35);border:3px double var(--stamp);border-radius:5px;color:var(--stamp);
+  font:800 17px/1 var(--f-display);text-transform:uppercase;letter-spacing:.1em;padding:11px 16px 10px;transform:rotate(-4deg);transition:transform .14s ease;cursor:pointer}
+.stamp-btn:hover{transform:rotate(-2deg) scale(1.04)}
+.stamp-btn:active{transform:rotate(-4deg) scale(.92)}
+.stamp-btn.own{--stamp:#1D7A4B}
+.stamp-btn.is-static{cursor:default;background:none}
+.stamp-btn.is-static:hover{transform:rotate(-4deg)}
+.linkish{background:none;border:0;padding:0;color:var(--muted);text-decoration:underline;font-size:13px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.stamp-btn{transition:none}}
 </style>
 </head>
 <body>
@@ -677,7 +691,7 @@ function showDetail(id){
   const facts=[b.year&&`Parution ${b.year}`,b.pages&&`${b.pages} pages`,b.publisher].filter(Boolean);
   const about=(seriesMeta[b.series]||{}).about;
   const syn=(b.synopsis?b.synopsis.split(/\n+/).map(p=>`<p>${esc(p)}</p>`).join(""):"")+(about?`<p class="label" style="margin-top:14px">La série</p><p>${esc(about)}</p>`:"")||`<p class="none">Pas de résumé pour ce livre.</p>`;
-  openSheet(`<div class="sheet-top"><span class="cote-big">${cote(b)}${b.series&&b.seriesNumber?" "+b.seriesNumber:""}</span><span class="nav"><button id="prev" class="navb" aria-label="Fiche précédente">‹</button><button id="next" class="navb" aria-label="Fiche suivante">›</button></span><button id="close" class="close">Fermer</button></div>
+  openSheet(`<div class="sheet-top"><span class="nav"><button id="prev" class="navb" aria-label="Fiche précédente">‹</button><button id="next" class="navb" aria-label="Fiche suivante">›</button></span><button id="close" class="close">Fermer</button></div>
   <div class="detail">
     <div class="cover">${coverHTML(b)}</div>
     <div>
@@ -691,8 +705,9 @@ function showDetail(id){
         ${b.isbn?`<span class="notice">ISBN ${esc(b.isbn)}</span>`:""}
         ${b.link?`<a href="${esc(b.link)}" target="_blank" rel="noopener">${b.link.includes("google")?"Voir sur Google Livres":b.link.includes("hachette-collections")?"Commander sur Hachette Collections":"Voir la fiche éditeur"}</a>`:""}
       </div>
+      ${reserveBox(b)}${adminBox(b)}
     </div>
-    <div class="syn">${b.synopsis?`<p class="label">Résumé</p>`:""}${syn}${reserveBox(b)}${adminBox(b)}</div>
+    <div class="syn">${b.synopsis?`<p class="label">Résumé</p>`:""}${syn}</div>
   </div>`);
   $("#close").onclick=closeSheet;
   wireReserve(b); wireAdmin(b); wireNav(b.id);
@@ -700,12 +715,9 @@ function showDetail(id){
 
 function reserveBox(b){
   if(!RESERVE_URL||b.owned) return "";
-  if(!resReady) return `<div class="reserve-box"><p class="msg">Chargement des réservations…</p></div>`;
-  if(isRes(b)) return `<div class="reserve-box" id="rbox"><p>${mine[b.id]?"Vous avez réservé ce livre.":"Ce livre est déjà réservé par quelqu'un."}</p>
-    <div class="r-row" id="r-actions"><button id="r-undo">Annuler la réservation</button></div><div class="msg" id="r-msg" aria-live="polite"></div></div>`;
-  return `<div class="reserve-box" id="rbox"><p><b>Vous voulez l'offrir ?</b> Réservez-le pour que personne d'autre ne l'achète.</p>
-    <div class="r-row"><input id="r-name" type="text" maxlength="60" placeholder="Votre prénom (facultatif)" aria-label="Votre prénom (facultatif)"><button class="primary" id="r-go">Réserver ce livre</button></div>
-    <div class="msg" id="r-msg" aria-live="polite"></div></div>`;
+  if(!resReady) return `<div class="acts"><span class="msg">Chargement des réservations…</span></div>`;
+  if(isRes(b)) return `<div class="acts" id="rbox"><span class="stamp-btn is-static">Réservé</span><div class="r-row" id="r-actions"><button id="r-undo" class="linkish">Annuler la réservation</button></div><div class="msg" id="r-msg" aria-live="polite"></div></div>`;
+  return `<div class="acts" id="rbox"><button class="stamp-btn" id="r-stamp">Réserver</button><div class="msg" id="r-msg" aria-live="polite"></div></div>`;
 }
 function showReserve(id){
   const b=books.find(x=>x.id===id); if(!b||b.owned) return;
@@ -736,14 +748,11 @@ function showReserve(id){
   };
 }
 function adminBox(b){
-  if(!RESERVE_URL||!adminKey) return "";
-  if(!resReady) return "";
-  return `<div class="admin-box" id="abox"><p>Gestion · visible seulement par vous</p>
-    <div class="r-row"><button id="a-own" class="${b.owned?"":"primary"}">${b.owned?"Retirer de la bibliothèque":"Mettre dans la bibliothèque"}</button><button class="linkish" id="a-quit" type="button">Quitter le mode gestion</button></div>
-    <div class="msg" id="a-msg" aria-live="polite"></div></div>`;
+  if(!RESERVE_URL||!adminKey||!resReady) return "";
+  return `<div class="acts adm" id="abox"><button id="a-own" class="stamp-btn own">${b.owned?"Retirer de la bibliothèque":"Dans la bibliothèque"}</button><button class="linkish" id="a-quit" type="button">Quitter le mode gestion</button><div class="msg" id="a-msg" aria-live="polite"></div></div>`;
 }
 function wireAdmin(b){
-  const btn=$("#a-own"); if(!btn) return;
+  const btn=$("#a-own"); if(!btn) return; const label0=btn.textContent;
   $("#a-quit").onclick=()=>{adminKey="";try{localStorage.removeItem("mahe-admin")}catch(e){} setAdminFlag(); showDetail(b.id);};
   btn.onclick=async()=>{
     const want=!b.owned; btn.disabled=true; btn.textContent=want?"Ajout…":"Retrait…";
@@ -751,7 +760,7 @@ function wireAdmin(b){
       const d=await callReserve({action:"own",id:b.id,title:b.title,owned:want,key:adminKey});
       if(!d.ok) throw d.error||0;
       render(); showDetail(b.id);
-    }catch(e){btn.disabled=false;btn.textContent=want?"Mettre dans la bibliothèque":"Retirer de la bibliothèque";const m=$("#a-msg");m.style.color="var(--danger)";m.textContent=e==="key"?"Le lien de gestion n'est plus valide.":"La modification n'a pas pu être enregistrée. Réessayez dans un instant.";}
+    }catch(e){btn.disabled=false;btn.textContent=label0;const m=$("#a-msg");m.style.color="var(--danger)";m.textContent=e==="key"?"Le lien de gestion n'est plus valide.":"La modification n'a pas pu être enregistrée. Réessayez dans un instant.";}
   };
 }
 function setAdminFlag(){
@@ -777,6 +786,7 @@ async function callReserve(payload){
   return d;
 }
 function wireReserve(b){
+  const st=$("#r-stamp"); if(st) st.onclick=()=>showReserve(b.id);
   const msg=$("#r-msg"), go=$("#r-go"), undo=$("#r-undo");
   const busy=(el,t)=>{el.disabled=true;el.textContent=t};
   const done=()=>{render(); if(openId===b.id) showDetail(b.id);};
