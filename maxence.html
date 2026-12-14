@@ -6,7 +6,7 @@
 <title>La liste de Maxence</title>
 <meta name="description" content="Les livres qui feraient plaisir à Maxence.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Figtree:wght@400;500;600&display=swap">
 <style>
 /* Layout: a bookshop shelf — cover grid on a cool paper ground, detail opens as a sheet */
 :root{
@@ -172,6 +172,77 @@ details.home .grid{padding:4px 16px 18px}
 .reserve-box input{flex:1 1 160px;min-width:0}
 .reserve-box .msg{font-size:13px;color:var(--muted)}
 .reserve-box .msg.err{color:var(--danger)}
+
+/* ===== Thème « fichier de bibliothèque », version Maxence =====
+   Fiches bristol blanches à filet rouge, dans un tiroir gris pierre ; tampon bleu pour les réservations. */
+:root{
+  --bg:#DEE1DC; --surface:#FFFFFF; --ink:#1E2225; --muted:#5B6166; --line:rgba(30,34,37,.16);
+  --sheet:#FFFFFF; --accent:#22409A; --accent-ink:#FFFFFF; --spine:#E8EAE6; --danger:#B3261E;
+  --rule:#C8372D; --stamp:#22409A; --resv:#22409A; --resv-line:rgba(30,34,37,.2); --card:#FFFFFF;
+  --shadow:0 1px 2px rgba(30,34,37,.3);
+  --f-display:"Newsreader",Georgia,"Times New Roman",serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#141617; --surface:#202325; --ink:#ECEDEA; --muted:#A3A8AB; --line:rgba(236,237,234,.14);
+  --sheet:#202325; --accent:#9DB2F2; --accent-ink:#141617; --spine:#2A2E30; --danger:#F2867F;
+  --rule:#E0675C; --stamp:#9DB2F2; --resv:#9DB2F2; --resv-line:rgba(236,237,234,.18); --card:#1D2022;
+  --shadow:0 1px 2px rgba(0,0,0,.6);}}
+:root[data-theme="dark"]{
+  --bg:#141617; --surface:#202325; --ink:#ECEDEA; --muted:#A3A8AB; --line:rgba(236,237,234,.14);
+  --sheet:#202325; --accent:#9DB2F2; --accent-ink:#141617; --spine:#2A2E30; --danger:#F2867F;
+  --rule:#E0675C; --stamp:#9DB2F2; --resv:#9DB2F2; --resv-line:rgba(236,237,234,.18); --card:#1D2022;
+  --shadow:0 1px 2px rgba(0,0,0,.6);}
+h1{font:400 clamp(34px,8vw,50px)/1.05 var(--f-display);letter-spacing:-.01em}
+.count{color:var(--ink);font-size:15px;margin-top:10px}
+input,select{border:1px solid var(--line);border-radius:4px;background:var(--surface)}
+.shelves{gap:40px;padding-top:6px}
+.shelf{position:relative;background:var(--card);border-radius:0 3px 3px 3px;padding:20px 18px 22px;gap:16px;box-shadow:0 1px 0 rgba(30,34,37,.12);
+  content-visibility:visible;contain:none}
+.shelf > .grid{content-visibility:auto;contain-intrinsic-size:auto 420px}
+.shelf::before{content:"";position:absolute;left:0;top:-14px;width:min(34%,150px);height:16px;background:var(--card);border-radius:6px 6px 0 0}
+.shelf-head{display:block;border:0;padding:0 0 12px;border-bottom:1.5px solid var(--rule)}
+.shelf-head h2{font:500 clamp(22px,5vw,27px)/1.15 var(--f-display);margin:0 0 2px}
+.shelf-head p{margin:0;font-size:14px}
+.shelf-head .by-line{font:italic 400 16px/1.3 var(--f-display);color:var(--muted)}
+.shelf-head .status{color:var(--ink);margin-top:4px}
+.shelf.favs .shelf-head h2::after{content:" ✦";color:var(--rule);font-size:.7em;vertical-align:.15em}
+.tome{font:italic 400 14px/1.2 var(--f-display);letter-spacing:0;text-transform:none;color:var(--muted);margin-bottom:2px}
+.cover{border-radius:1px 3px 3px 1px;box-shadow:var(--shadow)}
+.book:hover .cover{transform:translateY(-2px)}
+.cover::after{width:4px}
+.ph span{text-transform:none;letter-spacing:0}
+.book.res .cover{opacity:1;filter:none}
+.stamp{position:absolute;z-index:3;left:8%;right:8%;bottom:16%;transform:rotate(-9deg);border:2px solid var(--stamp);outline:1px solid var(--stamp);outline-offset:2px;color:var(--stamp);
+  font:500 clamp(11px,3vw,14px)/1 var(--f-body);text-transform:uppercase;letter-spacing:.14em;text-align:center;padding:5px 2px 4px;background:rgba(255,255,255,.82)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .stamp{background:rgba(20,22,23,.85)}}
+.rbtn{border:0;border-bottom:1px solid currentColor;border-radius:0;color:var(--accent);background:none;font:500 14px/1.2 var(--f-body);padding:2px 0}
+.rbtn:not(:disabled):hover{background:none;color:var(--ink)}
+.rbtn:disabled:hover{background:none;color:var(--accent)}
+.resv{border:0;border-top:1px dashed var(--resv-line);border-radius:0;background:none;padding:14px 0 0}
+.resv-head{display:block;margin:0 0 14px;font:italic 400 17px/1.2 var(--f-display);color:var(--stamp)}
+.resv-head::before{content:none}
+.resv-head span,details.home summary span{font-style:normal;color:var(--muted);font-family:var(--f-body);font-size:14px}
+details.home{background:none;border:0;border-top:1px dashed var(--resv-line);border-radius:0}
+details.home summary{font:italic 400 17px/1.2 var(--f-display);padding:14px 0 4px;gap:8px}
+details.home summary::before{content:"▸";width:auto;height:auto;border-radius:0;background:none;color:var(--muted);font-style:normal;transition:transform .15s ease}
+details.home[open] summary::before{transform:rotate(90deg)}
+details.home summary::after,details.home[open] summary::after{content:none}
+details.home .grid{padding:10px 0 4px}
+.admin-flag{border-radius:3px}
+.loader i{border-top-color:var(--rule)}
+.sheet{background:var(--sheet)}
+.sheet-top{justify-content:flex-end;margin-bottom:8px}
+.pop-title{margin:0 auto 0 0;font:500 22px/1.2 var(--f-display)}
+.close{border:0;background:none;color:var(--muted);padding:6px 2px;font-weight:500}
+.detail h2{font:500 clamp(24px,5vw,30px)/1.1 var(--f-display)}
+.label{text-transform:none;letter-spacing:0;font:italic 400 16px/1.2 var(--f-display);color:var(--muted);margin:0 0 6px}
+.flag{margin:0 0 10px;font:italic 400 16px/1.2 var(--f-display);color:var(--stamp)}
+.flag.own{color:var(--muted)}
+p.facts{display:block;margin:0;color:var(--muted);font-size:14px}
+.reserve-box,.admin-box{border-radius:3px}
+button,button.primary{border-radius:3px}
+.rpop h2{font:500 21px/1.2 var(--f-display)}
+.updated a{color:var(--ink)!important}
 </style>
 </head>
 <body>
@@ -287,9 +358,9 @@ function watchCovers(root,now){ for(const img of root.querySelectorAll("img[data
 const coll=new Intl.Collator("fr",{numeric:true});
 const tomeLabel=b=>b.series?(b.seriesNumber?`Tome ${b.seriesNumber}`:"Saga"):"";
 function card(b,showSeries){
-  const t=b.series&&b.seriesNumber?`<span class="tome">${showSeries?esc(b.series)+" · ":""}T${b.seriesNumber}</span>`:(showSeries&&b.series?`<span class="tome">${esc(b.series)}</span>`:"");
-  const tag=b.owned?`<span class="own">Déjà dans sa bibliothèque</span>`:isRes(b)?`<span class="resv-tag">Réservé</span>`:t;
-  const html=`<button class="book${b.owned?" owned":isRes(b)?" res":""}" data-id="${esc(b.id)}"><div class="cover">${coverHTML(b)}</div><div class="meta">${tag}<b>${esc(b.title)}</b><span>${esc(b.authors)}</span></div></button>`;
+  const t=b.series&&b.seriesNumber?`<span class="tome">${showSeries?esc(b.series)+", ":""}tome ${b.seriesNumber}</span>`:(showSeries&&b.series?`<span class="tome">${esc(b.series)}</span>`:"");
+  const stamp=isRes(b)?`<span class="stamp" aria-hidden="true">Réservé</span>`:"";
+  const html=`<button class="book${b.owned?" owned":isRes(b)?" res":""}" data-id="${esc(b.id)}"${isRes(b)?` aria-label="${esc(b.title)}, réservé"`:""}><div class="cover">${coverHTML(b)}${stamp}</div><div class="meta">${t}<b>${esc(b.title)}</b><span>${esc(b.authors)}</span></div></button>`;
   if(!RES_ON||b.owned||isRes(b)) return html;
   return `<div class="item">${html}<button class="rbtn" data-r="${esc(b.id)}"${resReady?"":" disabled"} aria-label="Réserver ${esc(b.title)}">Réserver</button></div>`;
 }
@@ -305,11 +376,12 @@ function sortFlat(list,s){
 }
 function homeHTML(list,showSeries,open){
   if(!list.length) return "";
-  return `<details class="home"${open?" open":""}><summary><span>Déjà dans sa bibliothèque · ${list.length} livre${list.length>1?"s":""}</span></summary><div class="grid">${list.map(b=>card(b,showSeries)).join("")}</div></details>`;
+  return `<details class="home"${open?" open":""}><summary>Déjà dans sa bibliothèque <span>(${list.length})</span></summary><div class="grid">${list.map(b=>card(b,showSeries)).join("")}</div></details>`;
 }
+const sentence=parts=>{const p=parts.filter(Boolean);if(!p.length)return"";const t=p.length>1?p.slice(0,-1).join(", ")+" et "+p[p.length-1]:p[0];return t.charAt(0).toUpperCase()+t.slice(1)+"."};
 function resvHTML(list,showSeries){
   if(!list.length) return "";
-  return `<div class="resv"><div class="resv-head"><span>Réservé · ${list.length} livre${list.length>1?"s":""}</span></div><div class="grid">${list.map(b=>card(b,showSeries)).join("")}</div></div>`;
+  return `<div class="resv"><p class="resv-head">Déjà réservé${list.length>1?"s":""} par quelqu'un <span>(${list.length})</span></p><div class="grid">${list.map(b=>card(b,showSeries)).join("")}</div></div>`;
 }
 function render(){
   const q=fold($("#q").value.trim()), s=$("#sort").value, f=$("#filter").value;
@@ -323,24 +395,24 @@ function render(){
     const names=Object.keys(groups).sort((a,b)=>coll.compare(a,b));
     for(const n of names){
       const g=groups[n].sort((a,b)=>(a.seriesNumber||99)-(b.seriesNumber||99)||(a.year||"").localeCompare(b.year||"")||coll.compare(a.title,b.title));
-      const authors=[...new Set(g.map(b=>(b.authors||"").split(",").length>2?"Luc Ferry et al.":b.authors))].join(" · ");
+      const authors=[...new Set(g.map(b=>(b.authors||"").split(",").length>2?"Luc Ferry et al.":b.authors))].join(", ");
       const gw=g.filter(b=>!b.owned&&!isRes(b)), gr=g.filter(isRes), gh=g.filter(b=>b.owned);
-      const gp=[`${gw.length+gr.length} livre${gw.length+gr.length>1?"s":""}`,gr.length&&`${gr.length} réservé${gr.length>1?"s":""}`,gh.length&&`${gh.length} déjà dans sa bibliothèque`].filter(Boolean).join(" · ");
-      secs.push({r:rank({series:n}),h:`<section class="shelf"><div class="shelf-head"><h2>${esc(n)}</h2><span>${esc(authors)} · ${gp}</span></div>${gw.length?`<div class="grid">${gw.map(b=>card(b,false)).join("")}</div>`:""}${resvHTML(gr,false)}${homeHTML(gh,false,!gw.length&&!gr.length)}</section>`});
+      const gp=sentence([gw.length&&`${gw.length} livre${gw.length>1?"s":""} à offrir`,gr.length&&`${gr.length} déjà réservé${gr.length>1?"s":""}`,gh.length&&`${gh.length} déjà dans sa bibliothèque`]);
+      secs.push({r:rank({series:n}),h:`<section class="shelf"><div class="shelf-head"><h2>${esc(n)}</h2><p class="by-line">${esc(authors)}</p><p class="status">${gp}</p></div>${gw.length?`<div class="grid">${gw.map(b=>card(b,false)).join("")}</div>`:""}${resvHTML(gr,false)}${homeHTML(gh,false,!gw.length&&!gr.length)}</section>`});
     }
     if(singles.length){
       sortFlat(singles,"title");
       const sw=singles.filter(b=>!b.owned&&!isRes(b)), sr=singles.filter(isRes), sh=singles.filter(b=>b.owned);
-      const sp=[`${sw.length+sr.length} livre${sw.length+sr.length>1?"s":""}`,sr.length&&`${sr.length} réservé${sr.length>1?"s":""}`,sh.length&&`${sh.length} déjà dans sa bibliothèque`].filter(Boolean).join(" · ");
-      html+=`<section class="shelf">${names.length?`<div class="shelf-head"><h2>Livres hors saga</h2><span>${sp}</span></div>`:""}${sw.length?`<div class="grid">${sw.map(b=>card(b,true)).join("")}</div>`:""}${resvHTML(sr,true)}${homeHTML(sh,true,!sw.length&&!sr.length)}</section>`;
+      const sp=sentence([sw.length&&`${sw.length} livre${sw.length>1?"s":""} à offrir`,sr.length&&`${sr.length} déjà réservé${sr.length>1?"s":""}`,sh.length&&`${sh.length} déjà dans sa bibliothèque`]);
+      html+=`<section class="shelf">${names.length?`<div class="shelf-head"><h2>Livres hors saga</h2><p class="status">${sp}</p></div>`:""}${sw.length?`<div class="grid">${sw.map(b=>card(b,true)).join("")}</div>`:""}${resvHTML(sr,true)}${homeHTML(sh,true,!sw.length&&!sr.length)}</section>`;
     }
     html+=secs.map(x=>x.h).join("");
   } else {
-    html=`<div class="grid">${sortFlat(list,s).map(b=>card(b,true)).join("")}</div>`;
+    html=`<section class="shelf"><div class="grid">${sortFlat(list,s).map(b=>card(b,true)).join("")}</div></section>`;
   }
   if(io) io.disconnect();
   const favs=list.filter(b=>rank(b)<999&&!isRes(b)&&!b.owned).sort((a,b)=>rank(a)-rank(b)||(a.seriesNumber||99)-(b.seriesNumber||99)||coll.compare(a.title,b.title));
-  if(favs.length) html=`<section class="shelf favs"><div class="shelf-head"><h2>Coups de cœur</h2><em class="fav">★</em><span>${favs.length} livre${favs.length>1?"s":""}</span></div><div class="grid">${favs.map(b=>card(b,true)).join("")}</div></section>`+html;
+  if(favs.length) html=`<section class="shelf favs"><div class="shelf-head"><h2>Coups de cœur</h2><p class="status">Ceux qu'il attend avec le plus d'impatience.</p></div><div class="grid">${favs.map(b=>card(b,true)).join("")}</div></section>`+html;
   const keep={}; for(const img of $("#grid").querySelectorAll(".cover img.ok")){ const k=img.dataset.k||img.dataset.id; if(k)(keep[k]=keep[k]||[]).push(img); }
   $("#grid").innerHTML=html;
   for(const img of $("#grid").querySelectorAll(".cover img")){ const k=img.dataset.k||img.dataset.id, o=k&&keep[k]&&keep[k].shift(); if(o) img.replaceWith(o); }
@@ -348,7 +420,7 @@ function render(){
   let k=0; for(const el of $("#grid").querySelectorAll(".book")){ el.style.setProperty("--i",Math.min(k++,12)); }
   const n=books.length;
   const nr=books.filter(isRes).length, nw=books.filter(b=>!b.owned).length;
-  $("#count").textContent=(q||f!=="all")?`${list.length} sur ${n} livres`:`${nw} livres${nr?` · ${nr} déjà réservé${nr>1?"s":""}`:""}`;
+  $("#count").textContent=(q||f!=="all")?`${list.length} sur ${n} livres`:`${nw} livres à offrir${nr?`, dont ${nr} déjà réservé${nr>1?"s":""}`:""}.`;
   const e=$("#empty"); e.hidden=!!list.length; if(!list.length) e.textContent=n?"Aucun livre ne correspond à cette recherche.":EMPTY_MSG;
   $("#count").textContent=n?$("#count").textContent:"";
 }
@@ -374,16 +446,16 @@ function showDetail(id){
   history.replaceState(null,"","#"+id);
   const facts=[b.year&&`Parution ${b.year}`,b.pages&&`${b.pages} pages`,b.publisher].filter(Boolean);
   const syn=b.synopsis?b.synopsis.split(/\n+/).map(p=>`<p>${esc(p)}</p>`).join(""):`<p class="none">Pas de résumé pour ce livre.</p>`;
-  openSheet(`<div class="sheet-top"><span class="label">Fiche du livre</span><button id="close">Fermer</button></div>
+  openSheet(`<div class="sheet-top"><button id="close" class="close">Fermer</button></div>
   <div class="detail">
     <div class="cover">${coverHTML(b)}</div>
     <div>
       <h2>${esc(b.title)}</h2>
       ${b.subtitle?`<p class="by" style="margin-bottom:4px">${esc(b.subtitle)}</p>`:""}
       <p class="by">${esc(b.authors)}</p>
-      ${b.owned?`<p class="by" style="margin-top:-6px"><span class="own">Déjà dans sa bibliothèque</span></p>`:isRes(b)?`<p class="by" style="margin-top:-6px"><span class="resv-tag">Réservé</span></p>`:""}
-      ${b.series?`<p class="by" style="margin-top:-6px"><span class="tome">${esc(b.series)}${b.seriesNumber?" · tome "+b.seriesNumber:""}</span></p>`:""}
-      ${facts.length?`<ul class="facts">${facts.map(f=>`<li>${esc(f)}</li>`).join("")}</ul>`:""}
+      ${b.owned?`<p class="flag own">Déjà dans sa bibliothèque</p>`:isRes(b)?`<p class="flag">Déjà réservé</p>`:""}
+      ${b.series?`<p class="by">${esc(b.series)}${b.seriesNumber?", tome "+b.seriesNumber:""}</p>`:""}
+      ${facts.length?`<p class="facts">${facts.map(esc).join(", ")}</p>`:""}
       <div class="links">
         ${b.isbn?`<span class="notice">ISBN ${esc(b.isbn)}</span>`:""}
         ${b.link?`<a href="${esc(b.link)}" target="_blank" rel="noopener">${b.link.includes("google")?"Voir sur Google Livres":"Voir la fiche éditeur"}</a>`:""}
@@ -408,7 +480,7 @@ function showReserve(id){
   const b=books.find(x=>x.id===id); if(!b||!RES_ON||b.owned) return;
   if(isRes(b)){showDetail(id);return}
   openId=id;
-  openSheet(`<div class="sheet-top"><span class="label">Réserver un livre</span></div>
+  openSheet(`<div class="sheet-top"><h3 class="pop-title">Réserver ce livre</h3></div>
   <div class="rpop"><div class="cover">${coverHTML(b)}</div><div>
     <h2>${esc(b.title)}</h2><p class="by">${esc(b.authors)}</p>
     <form id="rform"><label><span>Votre prénom <span style="font-weight:400;color:var(--muted)">(facultatif)</span></span><input id="r-name" type="text" maxlength="60" autocomplete="given-name"></label>

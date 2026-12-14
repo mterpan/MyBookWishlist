@@ -7,7 +7,7 @@
 <meta name="description" content="Les listes de souhaits de livres de Maxence et de Mahé.">
 <script>if(location.hash.length>1)location.replace("maxence.html"+location.hash)</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@800&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Figtree:wght@400;500;600&display=swap">
 <style>
 /* Layout: two shelves side by side, each a doorway into one list */
 :root{
@@ -54,6 +54,24 @@ h1{font:400 clamp(30px,7vw,44px)/1.1 var(--f-display);margin:0;text-wrap:balance
 .card{animation:page-in .45s ease both}.card.mahe{animation-delay:.07s}
 @keyframes page-in{from{opacity:0;transform:translateY(10px)}}
 @media (prefers-reduced-motion:reduce){.wrap,.card{animation:none}::view-transition-old(root),::view-transition-new(root){animation:none}}
+
+/* ===== Thème « fichier de bibliothèque » : une fiche par liste ===== */
+:root{--bg:#DEE1DC;--surface:#FFFFFF;--ink:#1E2225;--muted:#5B6166;--rule:#C8372D;--mahe:#FBE7A0;--mahe-ink:#1F2A55}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141617;--surface:#1D2022;--ink:#ECEDEA;--muted:#A3A8AB;--rule:#E0675C;--mahe:#3A3319;--mahe-ink:#F3EED8}}
+:root[data-theme="dark"]{--bg:#141617;--surface:#1D2022;--ink:#ECEDEA;--muted:#A3A8AB;--rule:#E0675C;--mahe:#3A3319;--mahe-ink:#F3EED8}
+h1{font:400 clamp(34px,8vw,50px)/1.05 "Newsreader",Georgia,serif;letter-spacing:-.01em}
+.lists{gap:44px 20px;padding-top:16px}
+.card{position:relative;border:0;border-radius:0 3px 3px 3px;box-shadow:0 1px 0 rgba(30,34,37,.12);padding:22px 20px 20px;gap:10px;background:var(--surface)}
+.card::before{content:"";position:absolute;left:0;top:-14px;width:min(40%,150px);height:16px;background:inherit;border-radius:6px 6px 0 0}
+.card:hover{transform:translateY(-2px)}
+.who{text-transform:none;letter-spacing:0;font-size:14px;font-weight:500;color:var(--muted)}
+.card h2{font:500 clamp(24px,5vw,30px)/1.1 "Newsreader",Georgia,serif;margin:2px 0 8px;padding-bottom:10px;border-bottom:1.5px solid var(--rule)}
+.card p{color:var(--ink)}
+.go{color:var(--ink);font-weight:500;text-decoration:underline;text-underline-offset:3px;margin-top:8px}
+.card.mahe{background:var(--mahe);color:var(--mahe-ink);border-radius:2px 14px 14px 14px}
+.card.mahe::before{border-radius:12px 12px 0 0}
+.card.mahe h2{font:800 clamp(26px,6vw,32px)/1.05 "Grandstander","Trebuchet MS",sans-serif;border-bottom:0;padding-bottom:0}
+.card.mahe .who,.card.mahe p,.card.mahe .go{color:var(--mahe-ink)}
 </style>
 </head>
 <body>
@@ -64,22 +82,20 @@ h1{font:400 clamp(30px,7vw,44px)/1.1 var(--f-display);margin:0;text-wrap:balance
   </header>
   <main class="lists">
     <a class="card" href="maxence.html">
-      <div class="spines" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <div>
         <div class="who">Romans, SF et BD</div>
         <h2>La liste de Maxence</h2>
         <p class="n" id="n-max">Romans, science-fiction, BD et éditions illustrées</p>
       </div>
-      <span class="go">Voir la liste ›</span>
+      <span class="go">Ouvrir la liste</span>
     </a>
     <a class="card mahe" href="mahe.html">
-      <div class="spines" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <div>
         <div class="who">Albums jeunesse</div>
         <h2>La liste de Mahé</h2>
         <p class="n" id="n-mahe">Ses séries préférées et les tomes qui lui manquent</p>
       </div>
-      <span class="go">Voir la liste ›</span>
+      <span class="go">Ouvrir la liste</span>
     </a>
   </main>
 </div>
