@@ -92,6 +92,8 @@ details.home .grid{padding:4px 16px 18px}
 .reserve-box input{flex:1 1 160px;min-width:0}
 .reserve-box .msg{font-size:13px;color:var(--muted)}
 .reserve-box .msg.err{color:var(--danger)}
+.res-filter{font:600 13px/1 var(--f-body);padding:10px 14px;border-radius:999px;border:1px solid var(--resv);background:transparent;color:var(--resv);cursor:pointer}
+.res-filter[aria-pressed="true"]{background:var(--resv);color:var(--surface)}
 .admin-box{margin-top:12px;padding:14px;border-radius:12px;border:1px dashed var(--accent);display:grid;gap:10px}
 .admin-box p{margin:0;font-size:13px;color:var(--muted)}
 .admin-box .r-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -193,6 +195,7 @@ img{max-width:100%}
       <option value="author">Auteur (A–Z)</option>
       <option value="year">Parution récente</option>
     </select>
+    <button type="button" id="onlyRes" class="res-filter" aria-pressed="false" hidden>Réservés</button>
   </div>
   <main class="shelves" id="grid" aria-live="polite"><div class="loader" role="status"><i></i>Chargement de la liste…</div></main>
   <div class="empty" id="empty" hidden></div>
@@ -204,7 +207,7 @@ const $=s=>document.querySelector(s);
 let books=[], openId=null;
 /* Réservations : Google Apps Script (tools/reservations.gs). Vide = bouton masqué. */
 const RESERVE_URL="https://script.google.com/macros/s/AKfycby8n_mmIxa4u_JTGRu3QR9RPqMgd7Vl08274o6VsAVYgNEuMVzEU-OQowjxOHZYL574Sg/exec";
-let reserved=new Set(), mine={}, resReady=false, ownedOv={}, adminKey="";
+let reserved=new Set(), mine={}, resReady=false, ownedOv={}, adminKey="", onlyRes=false;
 try{adminKey=localStorage.getItem("mahe-admin")||""}catch(e){}
 const applyOwned=()=>{for(const b of books){ if(!("owned0" in b)) b.owned0=!!b.owned; b.owned=(b.id in ownedOv)?ownedOv[b.id]:b.owned0; }};
 const takeState=d=>{ if(Array.isArray(d.reserved)) reserved=new Set(d.reserved); if(d.owned&&typeof d.owned==="object"){ ownedOv=d.owned; applyOwned(); } };
@@ -321,7 +324,11 @@ function render(){
   const hits=books.filter(match);
   const wished=hits.filter(b=>!b.owned), free=wished.filter(b=>!isRes(b));
   let html="";
-  if(s==="series"){
+  if(onlyRes&&adminKey){
+    const rl=hits.filter(isRes).sort((a,b)=>coll.compare(a.series||"~",b.series||"~")||(a.seriesNumber||0)-(b.seriesNumber||0)||coll.compare(a.title,b.title));
+    html=rl.length?`<section class="shelf"><div class="shelf-head"><h2>Livres réservés</h2><span>${rl.length} livre${rl.length>1?"s":""}</span></div><div class="grid">${rl.map(b=>card(b,true)).join("")}</div></section>`
+      :`<p class="empty">${resReady?"Aucun livre réservé pour l'instant.":"Chargement des réservations…"}</p>`;
+  }else if(s==="series"){
     const groups={}; let singles=[]; const secs=[];
     for(const b of hits){ if(b.series)(groups[b.series]=groups[b.series]||[]).push(b); else singles.push(b); }
     const names=Object.keys(groups).sort((a,b)=>coll.compare(a,b));
@@ -355,7 +362,7 @@ function render(){
   }
   if(io) io.disconnect();
   const favs=free.filter(b=>rank(b)<999).sort((a,b)=>rank(a)-rank(b)||(a.seriesNumber||99)-(b.seriesNumber||99)||coll.compare(a.title,b.title));
-  if(favs.length) html=`<section class="shelf favs"><div class="shelf-head"><h2>Coups de cœur</h2><em class="fav">★</em><span>${favs.length} livre${favs.length>1?"s":""}</span></div><div class="grid">${favs.map(b=>card(b,true)).join("")}</div></section>`+html;
+  if(favs.length&&!(onlyRes&&adminKey)) html=`<section class="shelf favs"><div class="shelf-head"><h2>Coups de cœur</h2><em class="fav">★</em><span>${favs.length} livre${favs.length>1?"s":""}</span></div><div class="grid">${favs.map(b=>card(b,true)).join("")}</div></section>`+html;
   /* garde les couvertures déjà affichées pour éviter tout clignotement */
   const keep={}; for(const img of $("#grid").querySelectorAll(".cover img.ok")){ const k=img.dataset.k||img.dataset.id; if(k)(keep[k]=keep[k]||[]).push(img); }
   $("#grid").innerHTML=html;
@@ -370,6 +377,7 @@ let seriesMeta={};
 let seriesCount={};
 $("#grid").addEventListener("click",e=>{const r=e.target.closest(".rbtn");if(r){showReserve(r.dataset.r);return}const b=e.target.closest(".book");if(b)showDetail(b.dataset.id)});
 $("#q").addEventListener("input",()=>{ $("#grid").classList.add("calm"); render(); });
+$("#onlyRes").addEventListener("click",e=>{ onlyRes=!onlyRes; e.currentTarget.setAttribute("aria-pressed",onlyRes); $("#grid").classList.remove("calm"); render(); });
 $("#sort").addEventListener("change",()=>{ $("#grid").classList.remove("calm"); if(document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.startViewTransition(render); else render();try{localStorage.setItem("view",$("#sort").value)}catch(e){}});
 try{const s=localStorage.getItem("view");if(s)$("#sort").value=s}catch(e){}
 
@@ -469,6 +477,7 @@ function setAdminFlag(){
   let f=h.querySelector(".admin-flag");
   if(adminKey&&!f){f=document.createElement("span");f.className="admin-flag";f.textContent="Gestion";h.appendChild(f);}
   if(!adminKey&&f) f.remove();
+  const fb=$("#onlyRes"); if(fb){ fb.hidden=!adminKey||!RESERVE_URL; if(!adminKey&&onlyRes){ onlyRes=false; fb.setAttribute("aria-pressed","false"); if(listReady) render(); } }
 }
 /* lien de gestion : ?gestion=CLÉ (obtenu avec lienGestion dans Apps Script) */
 (function(){
@@ -515,7 +524,7 @@ let listReady=false;
 loadRes.then(()=>{
   resReady=true; if(!listReady) return;
   if(resState) takeState(resState);
-  if(books.some(isRes)||books.some(b=>b.owned!==b.owned0)){ $("#grid").classList.add("calm"); render(); }
+  if(onlyRes||books.some(isRes)||books.some(b=>b.owned!==b.owned0)){ $("#grid").classList.add("calm"); render(); }
   else for(const b of document.querySelectorAll(".rbtn")) b.disabled=false;
   if(openId&&!$("#veil").hidden&&$("#rbox")===null) showDetail(openId);
 });
