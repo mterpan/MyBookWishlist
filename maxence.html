@@ -393,6 +393,12 @@ details.home{background:rgba(255,255,255,.45)}
 .shelf.favs .shelf-head h2::after{content:none}
 .rbtn{color:var(--ink)}
 .flag{color:var(--stamp)}
+
+.shelf-head .status{display:none}
+.sheet{border-top:0}
+.sheet .reserve-box,.sheet .admin-box{background:rgba(255,255,255,.6)}
+.sheet input,.sheet textarea{background:#FFFFFF;color:var(--ink);border:1.5px solid var(--line)}
+.sheet input::placeholder{color:var(--muted)}
 </style>
 </head>
 <body>
@@ -517,7 +523,7 @@ function rowCard(b,showSeries){
 function coverCard(b,showSeries){
   const t=b.series&&b.seriesNumber?`<span class="tome">${showSeries?esc(b.series)+", ":""}tome ${b.seriesNumber}</span>`:(showSeries&&b.series?`<span class="tome">${esc(b.series)}</span>`:"");
   const stamp=isRes(b)?`<span class="stamp" aria-hidden="true">Réservé</span>`:"";
-  const html=`<button class="book${b.owned?" owned":isRes(b)?" res":""}" data-id="${esc(b.id)}"${isRes(b)?` aria-label="${esc(b.title)}, réservé"`:""}><div class="cover">${coverHTML(b)}<span class="cote" aria-hidden="true">${cote(b)}</span>${stamp}</div><div class="meta">${t}<b>${esc(b.title)}</b><span>${esc(b.authors)}</span></div></button>`;
+  const html=`<button class="book${b.owned?" owned":isRes(b)?" res":""}" data-id="${esc(b.id)}"${isRes(b)?` aria-label="${esc(b.title)}, réservé"`:""}><div class="cover">${coverHTML(b)}${stamp}</div><div class="meta">${t}<b>${esc(b.title)}</b><span>${esc(b.authors)}</span></div></button>`;
   if(!RES_ON||b.owned||isRes(b)) return html;
   return `<div class="item">${html}<button class="rbtn" data-r="${esc(b.id)}"${resReady?"":" disabled"} aria-label="Réserver ${esc(b.title)}">Réserver</button></div>`;
 }
@@ -607,7 +613,11 @@ $("#sort").addEventListener("change",()=>{ $("#grid").classList.remove("calm"); 
 $("#filter").addEventListener("change",render);
 try{const s=localStorage.getItem("view");if(s)$("#sort").value=s}catch(e){}
 
-function openSheet(html){const full=VIEW==="fiches";$("#veil").classList.toggle("full",full);$("#grid").classList.toggle("swept",full);$("#sheet").innerHTML=html;watchCovers($("#sheet"),true);$("#veil").hidden=false;document.body.style.overflow="hidden";$("#sheet").scrollTop=0}
+function sheetColor(){
+  try{ if(!openId) return ""; const q=`[data-id="${CSS.escape(openId)}"]`; const el=document.querySelector("#grid .shelf.open "+q)||document.querySelector("#grid "+q);
+    return el?getComputedStyle(el.closest(".shelf")).getPropertyValue("--c").trim():""; }catch(e){ return ""; }
+}
+function openSheet(html){const full=VIEW==="fiches";$("#sheet").style.background=sheetColor();$("#veil").classList.toggle("full",full);$("#grid").classList.toggle("swept",full);$("#sheet").innerHTML=html;watchCovers($("#sheet"),true);$("#veil").hidden=false;document.body.style.overflow="hidden";$("#sheet").scrollTop=0}
 function closeSheet(){
   const v=$("#veil"); if(v.hidden||v.classList.contains("closing")) return;
   if(matchMedia("(prefers-reduced-motion: reduce)").matches){ hideSheet(); return; }
