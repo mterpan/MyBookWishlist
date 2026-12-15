@@ -1,0 +1,16 @@
+{
+  "name": "Nos listes de livres",
+  "short_name": "Nos livres",
+  "description": "Les listes de souhaits de livres de Maxence et de Mahé.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "browser",
+  "background_color": "#101010",
+  "theme_color": "#101010",
+  "icons": [
+    { "src": "icons/hub-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/hub-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/hub-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
