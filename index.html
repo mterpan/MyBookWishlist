@@ -11,6 +11,9 @@
 <meta name="apple-mobile-web-app-title" content="Nos livres">
 <meta name="application-name" content="Nos livres">
 <meta name="theme-color" content="#101010">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="description" content="Les listes de souhaits de livres de Maxence et de Mahé.">
 <script>if(location.hash.length>1)location.replace("maxence.html"+location.hash)</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -27,8 +30,15 @@
 body{margin:0;min-height:100vh;min-height:100dvh;background:var(--table);color:var(--on);font:15px/1.5 "Figtree",system-ui,sans-serif;overflow-x:hidden;
   padding:32px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
 .wrap{max-width:560px;margin:0 auto}
-h1{margin:0 0 8px;font:500 clamp(26px,7.5vw,40px)/1.1 "Newsreader",Georgia,serif;white-space:nowrap}
+h1{-webkit-user-select:none;user-select:none;cursor:default;margin:0 0 8px;font:500 clamp(26px,7.5vw,40px)/1.1 "Newsreader",Georgia,serif;white-space:nowrap}
 .table{position:relative;height:min(640px,126vw);margin-top:8px}
+.gform{margin:26px auto 0;max-width:420px;display:grid;gap:10px;color:var(--muted);font-size:14px}
+.gform[hidden]{display:none}
+.gform input{font:15px "Figtree",sans-serif;padding:11px 12px;border-radius:8px;border:1px solid #3A3A38;background:#1D1D1D;color:var(--on);width:100%}
+.gform .row{display:flex;gap:10px;align-items:center}
+.gform button{font:600 15px "Figtree",sans-serif;padding:10px 16px;border-radius:8px;border:0;background:var(--b0);color:var(--ink);cursor:pointer}
+.gform button.ghost{background:none;color:var(--muted);text-decoration:underline;padding:10px 4px}
+.gform .msg{min-height:1.2em}
 .quit{display:block;margin:28px auto 0;background:none;border:0;color:var(--muted);text-decoration:underline;font:14px "Figtree",sans-serif;cursor:pointer}
 
 .card{position:absolute;width:76%;height:46%;border-radius:2px 12px 12px 12px;background:var(--c);color:var(--ink);text-decoration:none;
@@ -68,12 +78,40 @@ a.card:hover{transform:translate(var(--x,0),var(--y,0)) rotate(calc(var(--r,0deg
     <a class="card mahe" href="mahe.html"><h2>Mahé</h2><p id="n-mahe"></p></a>
   </div>
   <button type="button" class="quit" id="quit" hidden>Quitter le mode gestion</button>
+  <form class="gform" id="gform" hidden>
+    <label for="gkey">Colle ton lien de gestion pour l'activer sur cet appareil.</label>
+    <input id="gkey" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://…?gestion=…">
+    <div class="row"><button type="submit" id="gok">Activer</button><button type="button" class="ghost" id="gno">Annuler</button></div>
+    <div class="msg" id="gmsg" aria-live="polite"></div>
+  </form>
 </div>
 <script>
+/* activer le mode gestion sans barre d'adresse (icône plein écran) : toucher 5 fois le titre, puis coller le lien de gestion */
+const RESERVE_URL="https://script.google.com/macros/s/AKfycby8n_mmIxa4u_JTGRu3QR9RPqMgd7Vl08274o6VsAVYgNEuMVzEU-OQowjxOHZYL574Sg/exec";
+(function(){
+  const h=document.querySelector("h1"), f=document.getElementById("gform"), inp=document.getElementById("gkey"), msg=document.getElementById("gmsg");
+  let taps=0, t0=0;
+  h.addEventListener("click",()=>{ const now=Date.now(); taps=now-t0<700?taps+1:1; t0=now; if(taps>=5){ taps=0; f.hidden=false; inp.focus(); } });
+  document.getElementById("gno").onclick=()=>{ f.hidden=true; msg.textContent=""; };
+  f.addEventListener("submit",async e=>{
+    e.preventDefault(); const raw=inp.value.trim(); let k=raw;
+    try{ const u=new URL(raw); k=u.searchParams.get("gestion")||""; }catch(_){}
+    if(!/^[A-Za-z0-9]{8,}$/.test(k)){ msg.textContent="Ce n'est pas un lien de gestion valide."; return; }
+    const b=document.getElementById("gok"); b.disabled=true; b.textContent="Vérification…"; msg.textContent="";
+    try{
+      const r=await fetch(RESERVE_URL,{method:"POST",body:JSON.stringify({action:"checkKey",key:k})}); const d=await r.json();
+      if(!d.ok) throw "key";
+      localStorage.setItem("mahe-admin",k); localStorage.setItem("maxence-admin",k); localStorage.setItem("maxence-moi","1");
+      msg.textContent="Mode gestion activé sur cet appareil. Tes réservations sont masquées."; inp.value=""; f.hidden=true;
+      const q=document.getElementById("quit"); q.hidden=false; q.disabled=false; q.textContent="Quitter le mode gestion";
+    }catch(err){ msg.textContent=err==="key"?"Ce lien de gestion n'est pas reconnu.":"Impossible de vérifier pour l'instant. Réessaie dans un instant."; }
+    b.disabled=false; b.textContent="Activer";
+  });
+})();
 /* le mode gestion se quitte ici, pour les deux listes ; tes réservations restent masquées sur cet appareil */
 try{ const q=document.getElementById("quit");
-  if(localStorage.getItem("mahe-admin")||localStorage.getItem("maxence-admin")){ q.hidden=false;
-    q.onclick=()=>{ localStorage.removeItem("mahe-admin"); localStorage.removeItem("maxence-admin"); q.textContent="Mode gestion quitté"; q.disabled=true; }; } }catch(e){}
+  q.onclick=()=>{ localStorage.removeItem("mahe-admin"); localStorage.removeItem("maxence-admin"); q.textContent="Mode gestion quitté"; q.disabled=true; };
+  if(localStorage.getItem("mahe-admin")||localStorage.getItem("maxence-admin")) q.hidden=false; }catch(e){}
 const plural=(n,s)=>`${n} ${s}${n>1?"s":""}`;
 fetch("books.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{
   document.getElementById("n-max").textContent=plural(Array.isArray(d)?d.length:(d.books||[]).length,"livre");
