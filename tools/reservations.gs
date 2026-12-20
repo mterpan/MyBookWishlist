@@ -21,6 +21,28 @@ const SHEET_MAX = 'Réservations Maxence';
 const SHEET_OWN = 'Bibliothèque';
 const SHEET_OWN_MAX = 'Bibliothèque Maxence';
 const SITE = 'https://mterpan.github.io/MyBookWishlist/';
+// Livres ajoutés à la liste de Mahé depuis le tableau de repérage (un clic, mode gestion).
+const SHEET_ADD = 'Ajouts Mahé';
+const ADD_COLS = ['id', 'titre', 'auteurs', 'éditeur', 'année', 'isbn', 'résumé', 'coup de cœur', 'ajouté le'];
+
+function addSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let s = ss.getSheetByName(SHEET_ADD);
+  if (!s) {
+    s = ss.insertSheet(SHEET_ADD);
+    s.appendRow(ADD_COLS);
+    s.setFrozenRows(1);
+  }
+  return s;
+}
+
+function added_() {
+  return addSheet_().getDataRange().getValues().slice(1).filter(r => r[0]).map(r => ({
+    id: String(r[0]), title: String(r[1]), authors: String(r[2]), publisher: String(r[3]),
+    year: String(r[4]), isbn: String(r[5]).replace(/^'/, ''), synopsis: String(r[6]), fav: r[7] === true || r[7] === 'oui',
+    addedAt: r[8] instanceof Date ? Utilities.formatDate(r[8], 'Indian/Reunion', 'yyyy-MM-dd') : String(r[8])
+  }));
+}
 
 function lienGestion() {
   const props = PropertiesService.getScriptProperties();
@@ -59,7 +81,7 @@ function owned_(s) {
 function state_(list, noRes) {
   // noRes : la page de Maxence en mode gestion ne reçoit jamais les réservations
   if (list === 'maxence') return { ok: true, list: 'maxence', reserved: noRes ? [] : ids_(sheet_('maxence')), owned: owned_(ownSheet_('maxence')) };
-  return { ok: true, reserved: ids_(sheet_()), owned: owned_(ownSheet_()) };
+  return { ok: true, reserved: ids_(sheet_()), owned: owned_(ownSheet_()), added: added_() };
 }
 
 function sheet_(list) {
@@ -121,6 +143,19 @@ function doPost(e) {
       else os.appendRow(values);
       // un livre arrivé à la maison n'a plus besoin de sa réservation
       if (d.owned && row >= 0) s.deleteRow(row + 2);
+    } else if ((d.action === 'add' || d.action === 'unadd') && list === 'mahe') {
+      if (!isAdmin_(d.key)) return out_({ ok: false, error: 'key' });
+      const as = addSheet_();
+      const aids = as.getDataRange().getValues().slice(1).map(r => String(r[0]));
+      const arow = aids.indexOf(id);
+      if (d.action === 'unadd') { if (arow >= 0) as.deleteRow(arow + 2); }
+      else {
+        const b = d.book || {};
+        const values = [id, clean_(b.title, 200), clean_(b.authors, 200), clean_(b.publisher, 100), clean_(b.year, 10),
+          "'" + String(b.isbn || '').replace(/[^0-9X]/gi, '').slice(0, 13), clean_(b.synopsis, 1500), !!b.fav, new Date()];
+        if (arow >= 0) as.getRange(arow + 2, 1, 1, values.length).setValues([values]);
+        else as.appendRow(values);
+      }
     } else {
       return out_({ ok: false, error: 'action' });
     }

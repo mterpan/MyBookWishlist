@@ -472,6 +472,17 @@ button.primary:disabled{display:inline-flex;align-items:center;justify-content:c
 .rbtn:disabled{animation:breathe 1.2s ease-in-out infinite}
 .msg.loading{display:inline-flex;align-items:center;justify-content:center}
 @media (prefers-reduced-motion:reduce){.stamp-btn:disabled,.rbtn:disabled{animation:none}.stamp-btn:disabled::before,button.primary:disabled::before,.msg.loading::before{animation-duration:2.4s}}
+.ajout{max-width:30rem;margin:12vh auto 0;padding:28px 22px;text-align:center;color:#1d1b16}
+.ajout .aj-t{font-family:var(--display,inherit);font-size:clamp(28px,7vw,40px);line-height:1.05;margin:0 0 6px}
+.ajout .aj-a{margin:0 0 22px;opacity:.75}
+.ajout .aj-m{margin:0 0 16px}.ajout .aj-m.err{color:var(--danger,#b3261e)}
+.ajout .aj-m.busy::before{content:"";display:inline-block;width:14px;height:14px;margin-right:8px;vertical-align:-2px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite}
+.ajout input{width:100%;font:16px/1.4 inherit;padding:12px 14px;border:2px solid #1d1b16;border-radius:10px;background:#fff;margin-bottom:16px}
+.ajout .aj-b{display:flex;flex-direction:column;align-items:center;gap:12px}
+.linkish{background:none;border:0;color:inherit;text-decoration:underline;font:inherit;padding:10px;cursor:pointer;opacity:.8}
+.linkish.unadd{grid-column:1/-1;justify-self:center;font-size:14px;margin:0 auto 6px;display:block}
+.aj-ok{white-space:nowrap;position:fixed;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%) rotate(-2deg);z-index:60;margin:0;padding:8px 16px;background:#fff;border:2px solid #1f6b2a;border-radius:6px;font-weight:700;color:#1f6b2a;animation:ajfade 3.2s forwards;pointer-events:none}
+@keyframes ajfade{0%,80%{opacity:1}100%{opacity:0}}
 </style>
 </head>
 <body>
@@ -507,7 +518,21 @@ const RESERVE_URL="https://script.google.com/macros/s/AKfycby8n_mmIxa4u_JTGRu3QR
 let reserved=new Set(), mine={}, resReady=false, ownedOv={}, adminKey="", onlyRes=false;
 try{adminKey=localStorage.getItem("mahe-admin")||""}catch(e){}
 const applyOwned=()=>{for(const b of books){ if(!("owned0" in b)) b.owned0=!!b.owned; b.owned=(b.id in ownedOv)?ownedOv[b.id]:b.owned0; }};
-const takeState=d=>{ if(Array.isArray(d.reserved)) reserved=new Set(d.reserved); if(d.owned&&typeof d.owned==="object"){ ownedOv=d.owned; applyOwned(); } };
+/* Livres ajoutés depuis le tableau de repérage : ils vivent dans le Google Sheet (onglet « Ajouts Mahé ») tant qu'ils ne sont pas dans mahe.json. */
+let addedIds=new Set();
+const takeAdded=list=>{
+  if(!Array.isArray(list)) return false; let ch=false; const keep=new Set(list.map(a=>a.id));
+  for(let i=books.length-1;i>=0;i--) if(books[i].added&&!keep.has(books[i].id)){books.splice(i,1);ch=true}
+  for(const a of list){
+    if(!a||!a.id||books.some(b=>b.id===a.id)) continue;
+    books.push({id:a.id,title:a.title,authors:a.authors,publisher:a.publisher,year:a.year,isbn:a.isbn||"",series:null,addedAt:a.addedAt,synopsis:a.synopsis,coverQuery:`${a.title} ${a.authors||""}`.trim(),added:true,owned:false});
+    if(a.fav&&!featured.some(f=>f.id===a.id)) featured.push({id:a.id,label:a.title});
+    ch=true;
+  }
+  addedIds=keep; if(ch) applyOwned(); return ch;
+};
+let addedPending=null;
+const takeState=d=>{ if(Array.isArray(d.reserved)) reserved=new Set(d.reserved); if(d.owned&&typeof d.owned==="object"){ ownedOv=d.owned; applyOwned(); } if(Array.isArray(d.added)){ if(listReady) takeAdded(d.added); else addedPending=d.added; } };
 try{mine=JSON.parse(localStorage.getItem("mahe-mine")||"{}")}catch(e){}
 const isRes=b=>!b.owned&&reserved.has(b.id);
 const saveMine=()=>{try{localStorage.setItem("mahe-mine",JSON.stringify(mine))}catch(e){}};
@@ -739,7 +764,7 @@ function showDetail(id){
         ${b.link?`<a href="${esc(b.link)}" target="_blank" rel="noopener">${b.link.includes("google")?"Voir sur Google Livres":b.link.includes("hachette-collections")?"Commander sur Hachette Collections":"Voir la fiche éditeur"}</a>`:""}
       </div>
     </div>
-    <div class="acts-row">${reserveBox(b)}${adminBox(b)}</div>
+    <div class="acts-row">${reserveBox(b)}${adminBox(b)}</div>${b.added&&adminKey&&RESERVE_URL?`<button id="a-unadd" class="linkish unadd">Retirer de la liste de Mahé</button>`:""}
     <div class="syn">${b.synopsis?`<p class="label">Résumé</p>`:""}${syn}</div>
   </div>`);
   $("#close").onclick=closeSheet;
@@ -786,6 +811,11 @@ function adminBox(b){
 }
 function wireAdmin(b){
   const btn=$("#a-own"); if(!btn) return; const label0=btn.textContent;
+  const un=$("#a-unadd"); if(un) un.onclick=async()=>{
+    un.disabled=true; un.textContent="Retrait…";
+    try{ const d=await callReserve({action:"unadd",id:b.id,key:adminKey}); if(!d.ok) throw d.error||0; closeDetailSafe(); render(); rollCount(); }
+    catch(e){ un.disabled=false; un.textContent="Retirer de la liste de Mahé"; const m=$("#a-msg"); if(m){ m.style.color="var(--danger)"; m.textContent=e==="key"?"Le lien de gestion n'est plus valide.":"Le retrait n'a pas pu être enregistré. Réessayez dans un instant."; } }
+  };
   const aq=$("#a-quit"); if(aq) aq.onclick=()=>{adminKey="";try{localStorage.removeItem("mahe-admin")}catch(e){} setAdminFlag(); showDetail(b.id);};
   btn.onclick=async()=>{
     const want=!b.owned; btn.disabled=true; btn.textContent=want?"Ajout…":"Retrait…";
@@ -848,8 +878,9 @@ const loadRes=RESERVE_URL?fetch(RESERVE_URL).then(r=>r.json()).then(d=>{resState
 let listReady=false;
 loadRes.then(()=>{
   resReady=true; if(!listReady) return;
-  if(resState) takeState(resState);
-  if(onlyRes||books.some(isRes)||books.some(b=>b.owned!==b.owned0)){ $("#grid").classList.add("calm"); render(); }
+  const n0=books.length; if(resState) takeState(resState); if(addedPending){takeAdded(addedPending);addedPending=null}
+  if(books.length!==n0){ render(); rollCount(); }
+  else if(onlyRes||books.some(isRes)||books.some(b=>b.owned!==b.owned0)){ $("#grid").classList.add("calm"); render(); }
   else for(const b of document.querySelectorAll(".rbtn")) b.disabled=false;
   if(openId&&!$("#veil").hidden&&$("#rbox")===null) showDetail(openId);
 });
@@ -882,10 +913,48 @@ let sw=null;
 $("#sheet").addEventListener("pointerdown",e=>{ if(e.target.closest("input,textarea,button,a")) return; sw={x:e.clientX,y:e.clientY}; });
 $("#sheet").addEventListener("pointerup",e=>{ if(!sw||!openId) return; const dx=e.clientX-sw.x, dy=e.clientY-sw.y; sw=null;
   if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5&&$("#sheet .detail")) go(openId,dx<0?1:-1); });
+/* ?ajout=… : lien envoyé par le tableau « Albums 3-4 ans » pour ajouter un livre en un clic (mode gestion requis). */
+let ajout=null;
+(function(){
+  const u=new URL(location.href), a=u.searchParams.get("ajout"); if(!a) return;
+  u.searchParams.delete("ajout"); history.replaceState(null,"",u.pathname+u.search+u.hash);
+  try{ const t=a.replace(/-/g,"+").replace(/_/g,"/"); ajout=JSON.parse(decodeURIComponent(escape(atob(t)))); }catch(e){ ajout=null; }
+  if(ajout&&!/^[A-Za-z0-9_-]{1,120}$/.test(ajout.id||"")) ajout=null;
+})();
+function closeDetailSafe(){ if(!$("#veil").hidden) hideSheet(); }
+function ajoutFromLink(){
+  if(!ajout) return; const a=ajout; ajout=null;
+  if(books.some(b=>b.id===a.id&&!b.added)||addedIds.has(a.id)){ showDetail(a.id); return; }
+  const v=$("#veil"), sh=$("#sheet"); v.hidden=false; v.classList.add("full"); $("#grid").classList.add("swept"); document.body.style.overflow="hidden"; sh.style.background="var(--b2)"; openId=null;
+  const draw=(body)=>{ sh.innerHTML=`<div class="ajout"><p class="aj-t">${esc(a.title)}</p><p class="aj-a">${esc(a.authors||"")}</p>${body}</div>`; };
+  const send=async()=>{
+    draw(`<p class="aj-m busy">Ajout à la liste de Mahé…</p>`);
+    try{
+      await loadRes; const r=await fetch(RESERVE_URL,{method:"POST",body:JSON.stringify({action:"add",id:a.id,key:adminKey,book:a})});
+      const d=await r.json(); if(!d.ok) throw d.error||0;
+      resReady=true; takeState(d); render(); rollCount(); showDetail(a.id);
+      const t=document.createElement("p"); t.className="aj-ok"; t.textContent="Ajouté à la liste de Mahé"; document.body.appendChild(t); setTimeout(()=>t.remove(),3400);
+    }catch(e){
+      if(e==="key"){ adminKey=""; try{localStorage.removeItem("mahe-admin")}catch(_){} setAdminFlag(); ask("Le lien de gestion n'est plus valide. Collez le nouveau."); }
+      else draw(`<p class="aj-m err">L'ajout n'a pas pu être enregistré.</p><div class="aj-b"><button class="stamp-btn own" id="aj-retry">Réessayer</button><button class="linkish" id="aj-x">Fermer</button></div>`), $("#aj-retry").onclick=send, $("#aj-x").onclick=hideSheet;
+    }
+  };
+  const ask=(msg)=>{
+    draw(`<p class="aj-m">${esc(msg||"Pour ajouter ce livre, collez votre lien de gestion (une seule fois sur cet appareil).")}</p><input id="aj-k" type="url" placeholder="Lien de gestion" autocomplete="off"><div class="aj-b"><button class="stamp-btn own" id="aj-go">Ajouter le livre</button><button class="linkish" id="aj-x">Annuler</button></div>`);
+    $("#aj-x").onclick=hideSheet;
+    $("#aj-go").onclick=async()=>{
+      const raw=($("#aj-k").value||"").trim(); let k=raw; try{ k=new URL(raw).searchParams.get("gestion")||raw }catch(_){}
+      const r=await fetch(RESERVE_URL,{method:"POST",body:JSON.stringify({action:"checkKey",key:k})}).then(r=>r.json()).catch(()=>({}));
+      if(!r.ok){ ask("Ce lien n'est pas reconnu. Vérifiez-le et réessayez."); return; }
+      adminKey=k; try{localStorage.setItem("mahe-admin",k)}catch(_){} setAdminFlag(); send();
+    };
+  };
+  adminKey?send():ask();
+}
 Promise.all([fetch(DATA,{cache:"no-cache"}).then(r=>r.json()),fetch("covers/index.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({})),fetch("featured.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([d,m,fe])=>{
   featured=(fe&&fe.items)||[];
   local={}; for(const k in (m||{})) local[k]=m[k];
-  if(Array.isArray(d)){books=d;seriesMeta={}}else{books=d.books||[];seriesMeta=d.series||{}} seriesCount={}; for(const b of books) if(b.series) seriesCount[b.series]=(seriesCount[b.series]||0)+1; applyOwned(); if(resState) takeState(resState); listReady=true; render(); rollCount();
+  if(Array.isArray(d)){books=d;seriesMeta={}}else{books=d.books||[];seriesMeta=d.series||{}} seriesCount={}; for(const b of books) if(b.series) seriesCount[b.series]=(seriesCount[b.series]||0)+1; applyOwned(); if(resState) takeState(resState); listReady=true; if(addedPending){takeAdded(addedPending);addedPending=null} render(); rollCount(); ajoutFromLink();
   const h=location.hash.slice(1); if(h) showDetail(h);
 }).catch(()=>{$("#count").textContent="";const e=$("#empty");e.hidden=false;e.textContent="La liste n'a pas pu être chargée. Rechargez la page."});
 </script>
